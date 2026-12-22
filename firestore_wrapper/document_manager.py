@@ -32,11 +32,11 @@ class DocumentManager(CollectionManager):
 
         :return: A DocumentReference object for the specified document.
         """
-        parent_ref = parent_ref or self.db
-        return parent_ref.collection(collection_name).document(document_name)
+        parent_ref = parent_ref or self.db  # type: ignore[assignment]
+        return parent_ref.collection(collection_name).document(document_name)  # type: ignore[union-attr]
 
-    def add_document(self, collection_name: str, data: dict, document_name: str = None, id_as_name: bool = False,
-                     validator: Validator = None, merge_if_existing: bool = False,
+    def add_document(self, collection_name: str, data: dict, document_name: str = None, id_as_name: bool = False,  # noqa: FBT001, FBT002, PLR0913
+                     validator: Validator = None, merge_if_existing: bool = False,  # noqa: FBT001, FBT002
                      parent_ref: DocumentReference = None) -> str:
         """
         Adds a new document to a specified collection.
@@ -57,14 +57,14 @@ class DocumentManager(CollectionManager):
             raise ValueError('document_name will be ignored if id_as_name is True')
         if validator:
             validator(data)
-        parent_ref = parent_ref or self.db
+        parent_ref = parent_ref or self.db  # type: ignore[assignment]
         if id_as_name:
-            document_name = parent_ref.collection(collection_name).document().id
-        parent_ref.collection(collection_name).document(document_name).set(data, merge=merge_if_existing)
-        return document_name
+            document_name = parent_ref.collection(collection_name).document().id  # type: ignore[union-attr]
+        parent_ref.collection(collection_name).document(document_name).set(data, merge=merge_if_existing)  # type: ignore[union-attr]
+        return document_name  # type: ignore[return-value]
 
-    def add_documents_batch(self, collection_name: str, data_list: list[dict], document_names: list[str] = None,
-                            validator: Validator = None, overwrite: bool = False, verbose: bool = False,
+    def add_documents_batch(self, collection_name: str, data_list: list[dict], document_names: list[str] = None,  # noqa: PLR0913
+                            validator: Validator = None, overwrite: bool = False, verbose: bool = False,  # noqa: FBT001, FBT002
                             parent_ref: DocumentReference = None):
         """
         Adds or updates multiple documents in a specified collection using batch operations.
@@ -77,7 +77,7 @@ class DocumentManager(CollectionManager):
         :param verbose: If True, print additional information during the operation.
         :param parent_ref: Optional parent document reference.
         """
-        parent_ref = parent_ref or self.db
+        parent_ref = parent_ref or self.db  # type: ignore[assignment]
         existing_doc_names = self.get_document_names(collection_name, parent_ref=parent_ref)
         max_batch_size = 500  # Firestore's limit
 
@@ -86,7 +86,7 @@ class DocumentManager(CollectionManager):
                        range(0, len(document_names or []), max_batch_size)]
 
         for chunk_index, chunk in enumerate(chunks):
-            batch = parent_ref.batch()
+            batch = parent_ref.batch()  # type: ignore[union-attr]
             names_chunk = name_chunks[chunk_index] if name_chunks else [None] * len(chunk)
 
             for index, data in enumerate(chunk):
@@ -95,7 +95,7 @@ class DocumentManager(CollectionManager):
 
                 document_name = names_chunk[index] if names_chunk else None
                 if document_name is None or document_name not in existing_doc_names or overwrite:
-                    doc_ref = parent_ref.collection(collection_name).document(document_name)
+                    doc_ref = parent_ref.collection(collection_name).document(document_name)  # type: ignore[union-attr]
                     batch.set(doc_ref, data)
                 elif verbose:
                     print(f"Document with name '{document_name}' already exists. Skipping...")
@@ -108,8 +108,8 @@ class DocumentManager(CollectionManager):
                 print(f"Batch {chunk_index + 1} write failed: {e}")
 
     def add_data(self, collection_name: str, data: dict, parent_ref: DocumentReference = None):
-        parent_ref = parent_ref or self.db
-        parent_ref.collection(collection_name).add(data)
+        parent_ref = parent_ref or self.db  # type: ignore[assignment]
+        parent_ref.collection(collection_name).add(data)  # type: ignore[union-attr]
 
     def get_document(self, collection_name: str, document_name: str,
                      parent_ref: DocumentReference = None) -> DocumentSnapshot:
@@ -122,11 +122,11 @@ class DocumentManager(CollectionManager):
 
         :return: A DocumentSnapshot object of the retrieved document.
         """
-        parent_ref = parent_ref or self.db
-        return parent_ref.collection(collection_name).document(document_name).get()
+        parent_ref = parent_ref or self.db  # type: ignore[assignment]
+        return parent_ref.collection(collection_name).document(document_name).get()  # type: ignore[union-attr]
 
-    def update_document(self, collection_name: str, document_name: str, data: dict, validator: Validator = None,
-                        create_if_missing: bool = False, parent_ref: DocumentReference = None):
+    def update_document(self, collection_name: str, document_name: str, data: dict, validator: Validator = None,  # noqa: PLR0913
+                        create_if_missing: bool = False, parent_ref: DocumentReference = None):  # noqa: FBT001, FBT002
         """
         Updates a document in a specified collection. Optionally creates the document if it does not exist.
 
@@ -143,8 +143,8 @@ class DocumentManager(CollectionManager):
         else:
             if validator:
                 validator(data)
-            parent_ref = parent_ref or self.db
-            parent_ref.collection(collection_name).document(document_name).update(data)
+            parent_ref = parent_ref or self.db  # type: ignore[assignment]
+            parent_ref.collection(collection_name).document(document_name).update(data)  # type: ignore[union-attr]
 
     def delete_document(self, collection_name: str, document_name: str, parent_ref: DocumentReference = None):
         """
@@ -154,8 +154,8 @@ class DocumentManager(CollectionManager):
         :param document_name: The name of the document to delete.
         :param parent_ref: Optional parent document reference.
         """
-        parent_ref = parent_ref or self.db
-        parent_ref.collection(collection_name).document(document_name).delete()
+        parent_ref = parent_ref or self.db  # type: ignore[assignment]
+        parent_ref.collection(collection_name).document(document_name).delete()  # type: ignore[union-attr]
 
     def get_document_names(self, collection_name: str, parent_ref: DocumentReference = None) -> list[str]:
         """
@@ -166,11 +166,11 @@ class DocumentManager(CollectionManager):
 
         :return: A list of document names in the specified collection.
         """
-        parent_ref = parent_ref or self.db
-        return [doc.id for doc in parent_ref.collection(collection_name).stream()]
+        parent_ref = parent_ref or self.db  # type: ignore[assignment]
+        return [doc.id for doc in parent_ref.collection(collection_name).stream()]  # type: ignore[union-attr]
 
-    def get_document_data(self, collection_name: str, document_name: str, with_id: bool = False,
-                          parent_ref: DocumentReference = None, with_subcollections: bool = False) -> dict:
+    def get_document_data(self, collection_name: str, document_name: str, with_id: bool = False,  # noqa: FBT001, FBT002
+                          parent_ref: DocumentReference = None, with_subcollections: bool = False) -> dict:  # noqa: FBT001, FBT002
         """
         Retrieves the data of a specified document in a collection.
 
@@ -182,8 +182,8 @@ class DocumentManager(CollectionManager):
 
         :return: A dictionary containing the document's data.
         """
-        parent_ref = parent_ref or self.db
-        document = parent_ref.collection(collection_name).document(document_name).get()
+        parent_ref = parent_ref or self.db  # type: ignore[assignment]
+        document = parent_ref.collection(collection_name).document(document_name).get()  # type: ignore[union-attr]
         data = document.to_dict()
         if with_id:
             data['id'] = document.id

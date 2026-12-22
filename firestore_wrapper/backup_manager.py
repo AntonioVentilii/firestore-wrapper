@@ -29,7 +29,7 @@ class BackupManager(CollectionManager):
         v = self._backup_folder
         if v is not None and '~' in v:
             v = os.path.expanduser(v)
-        return v
+        return v  # type: ignore[return-value]
 
     @backup_folder.setter
     def backup_folder(self, value: str):

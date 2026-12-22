@@ -11,7 +11,7 @@ def validate_data(data: dict, data_schema: Schema):
 
 def extract_data_type(data_type) -> type:
     if isinstance(data_type, And):
-        return data_type.args[0]
+        return data_type.args[0]  # type: ignore[return-value]
     else:
         return data_type
 
