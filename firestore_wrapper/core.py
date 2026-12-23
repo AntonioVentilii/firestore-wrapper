@@ -7,8 +7,8 @@ from .utility_manager import UtilityManager
 
 
 class FirestoreDB(BackupManager, DocumentManager, QueryManager, UtilityManager):
-    def __init__(self, credentials_path: str, database: str = None, collections: list[str] = None,
-                 backup_folder: str = None):
+    def __init__(self, credentials_path: str, database: str | None = None, collections: list[str] | None = None,
+                 backup_folder: str | None = None):
         """
         Initializes the FirestoreDB instance, combining functionalities of document and collection management,
         querying, and backup management into a single interface.

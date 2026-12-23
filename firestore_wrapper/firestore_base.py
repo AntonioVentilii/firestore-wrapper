@@ -6,7 +6,7 @@ from google.oauth2 import service_account
 
 class FirestoreBase:
 
-    def __init__(self, credentials_path: str, database: str = None):
+    def __init__(self, credentials_path: str, database: str | None = None):
         """
         Initializes the FirestoreBase instance.
 

@@ -9,8 +9,8 @@ from .collection_manager import CollectionManager
 
 class BackupManager(CollectionManager):
 
-    def __init__(self, credentials_path: str, database: str = None, collections: list[str] = None,
-                 backup_folder: str = None):
+    def __init__(self, credentials_path: str, database: str | None = None, collections: list[str] | None = None,
+                 backup_folder: str | None = None):
         """
         Initializes the FirestoreDB instance.
 
@@ -32,10 +32,10 @@ class BackupManager(CollectionManager):
         return v  # type: ignore[return-value]
 
     @backup_folder.setter
-    def backup_folder(self, value: str):
+    def backup_folder(self, value: str) -> None:
         self._backup_folder = value
 
-    def save_collections_backup(self, collections: list[str] = None):
+    def save_collections_backup(self, collections: list[str] | None = None) -> None:
         """
         Saves a backup of specified collections or all collections if none are specified. The backup is saved in the
         backup folder specified during the initialization of the FirestoreDB instance.
@@ -60,7 +60,7 @@ class BackupManager(CollectionManager):
 
         print(f"Backup completed at {backup_path}")
 
-    def ensure_backup(self, max_days: int = 7):
+    def ensure_backup(self, max_days: int = 7) -> None:
         """
         Ensures that a backup is taken if the latest backup is older than the specified number of days. If no backup
         exists, or the latest backup is too old, a new backup is created.
