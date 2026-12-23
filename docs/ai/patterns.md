@@ -49,7 +49,7 @@ Found in the code today. Do not copy them; a pull request that removes one remov
 5. **`schema_utils.py` has no `from __future__ import annotations`** but annotates
    `-> list[KeyInfo]` ([`schema_utils.py:101`](../../firestore_wrapper/schema_utils.py)), so importing it
    fails on Python 3.7 and 3.8, which `setup.py` promises.
-6. **`database` documented as a URL.** The docstrings and the README call it a database URL, but
+6. **`database` documented as a URL.** The docstrings call it a database URL, but
    `firestore.Client(database=...)` takes the database ID
    ([`firestore_base.py:14`](../../firestore_wrapper/firestore_base.py)).
 7. **Copy-pasted docstrings.** `DocumentManager.__init__` says it initializes the `CollectionManager`
