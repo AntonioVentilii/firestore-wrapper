@@ -1,16 +1,6 @@
 import unittest
-from unittest import mock
 
-from tests.support import database
-
-
-def snapshot(name, data, **subcollections) -> mock.MagicMock:
-    document = mock.MagicMock(id=name)
-    document.to_dict.return_value = data
-    document.reference.collections.return_value = [
-        mock.MagicMock(id=key, stream=mock.Mock(return_value=documents)) for key, documents in subcollections.items()
-    ]
-    return document
+from tests.support import database, snapshot
 
 
 class WithSubcollections(unittest.TestCase):
