@@ -22,7 +22,7 @@ Things that are not obvious from the code:
   arguments ([`structure.md`](./docs/ai/structure.md)). A new constructor parameter goes through every
   class on that chain.
 - **The collection, document and query methods work on the database root or under a document.** They take
-  `parent_ref: DocumentReference = None` and start from `parent_ref or self.db`, so the same call
+  `parent_ref: DocumentReference | None = None` and start from `parent_ref or self.db`, so the same call
   reaches a subcollection ([`patterns.md`](./docs/ai/patterns.md)). `UtilityManager` and `BackupManager`
   take none: they work on top-level collections only.
 - **A `backup_folder` can make the constructor read the database.** `BackupManager.__init__` calls

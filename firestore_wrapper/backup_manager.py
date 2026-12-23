@@ -32,7 +32,7 @@ class BackupManager(CollectionManager):
         return v  # type: ignore[return-value]
 
     @backup_folder.setter
-    def backup_folder(self, value: str) -> None:
+    def backup_folder(self, value: str | None) -> None:
         self._backup_folder = value
 
     def save_collections_backup(self, collections: list[str] | None = None) -> None:
