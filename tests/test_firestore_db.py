@@ -18,7 +18,6 @@ class TheClient(unittest.TestCase):
 class AddDocument(unittest.TestCase):
     def test_it_writes_the_data_under_the_name_given(self):
         db, client = database(self)
-        client.collection.return_value.document.return_value.id = 'u1'
 
         name = db.add_document('users', {'email': 'a@b.c'}, document_name='u1')
 
