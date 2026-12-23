@@ -52,6 +52,8 @@ class BackupManager(CollectionManager):
             return
         collection_names = collections or self.collections_to_backup or self.get_collection_names()
 
+        # Named after its start: what is written meanwhile may not be in it.
+        started = datetime.now()
         backups_path = os.path.join(self.backup_folder, BACKUPS_FOLDER)
         os.makedirs(backups_path, exist_ok=True)
 
@@ -62,7 +64,7 @@ class BackupManager(CollectionManager):
             for collection_name in collection_names:
                 with open(os.path.join(unfinished_path, f'{collection_name}.json'), 'w', encoding='utf-8') as f:
                     json.dump(self.get_collection_data_as_dict(collection_name), f, ensure_ascii=False, indent=4)
-            backup_path = _publish(unfinished_path, backups_path)
+            backup_path = _publish(unfinished_path, backups_path, started)
 
         print(f"Backup completed at {backup_path}")
 
@@ -103,9 +105,8 @@ class BackupManager(CollectionManager):
             self.save_collections_backup()
 
 
-def _publish(unfinished_path: str, backups_path: str) -> str:
-    # The name holds no more than the second, and another backup, of another process too, can end in the same one.
-    moment = datetime.now()
+def _publish(unfinished_path: str, backups_path: str, moment: datetime) -> str:
+    # The name holds no more than the second, and another backup, of another process too, can have the same one.
     while True:
         backup_path = os.path.join(backups_path, moment.strftime(BACKUP_NAME_FORMAT))
         try:

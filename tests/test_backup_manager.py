@@ -67,6 +67,19 @@ class BackupOnConstruction(unittest.TestCase):
 
         self.assertEqual(list((self.folder / 'db_backup').iterdir()), [])
 
+    def test_a_backup_is_named_after_its_start(self):
+        with mock.patch('firestore_wrapper.backup_manager.datetime', wraps=datetime) as clock:
+            clock.now.return_value = datetime(2026, 12, 23, 10, 30)
+
+            def ten_minutes_later():
+                clock.now.return_value = datetime(2026, 12, 23, 10, 40)
+                return [self.document]
+
+            self.stream.side_effect = ten_minutes_later
+            (backup,) = self.backups()
+
+        self.assertEqual(backup.name, '2026-12-23 103000')
+
     def test_two_backups_in_the_same_second_are_two_folders(self):
         with mock.patch('firestore_wrapper.backup_manager.datetime', wraps=datetime) as clock:
             clock.now.return_value = datetime(2026, 12, 23, 10, 30)
