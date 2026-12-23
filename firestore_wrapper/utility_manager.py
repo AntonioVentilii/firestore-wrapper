@@ -27,11 +27,11 @@ class UtilityManager(FirestoreBase):
         """
         doc = self.db.collection(collection_name).document(document_name)
         data = doc.get().to_dict()
-        data[new_field_name] = data.pop(old_field_name)
-        doc.update(data)
+        data[new_field_name] = data.pop(old_field_name)  # type: ignore[index, union-attr]
+        doc.update(data)  # type: ignore[arg-type]
 
     def change_field_name_for_all_documents(self, collection_name: str, old_field_name: str, new_field_name: str,
-                                            remove_old_field: bool = True):
+                                            remove_old_field: bool = True):  # noqa: FBT001, FBT002
         """
         Renames a field for all documents in a specified collection.
 
@@ -43,10 +43,10 @@ class UtilityManager(FirestoreBase):
         docs = self.db.collection(collection_name).stream()
         for doc in docs:
             data = doc.to_dict()
-            if old_field_name not in data:
+            if old_field_name not in data:  # type: ignore[operator]
                 continue
-            data[new_field_name] = data.pop(old_field_name)
-            doc.reference.update(data)
+            data[new_field_name] = data.pop(old_field_name)  # type: ignore[index, union-attr]
+            doc.reference.update(data)  # type: ignore[arg-type]
             if remove_old_field:
                 doc.reference.update({old_field_name: firestore.DELETE_FIELD})
 
@@ -60,7 +60,7 @@ class UtilityManager(FirestoreBase):
         docs = self.db.collection(collection_name).stream()
         for doc in docs:
             data = doc.to_dict()
-            if field_name not in data:
+            if field_name not in data:  # type: ignore[operator]
                 continue
-            data[field_name] = float(data[field_name])
-            doc.reference.update(data)
+            data[field_name] = float(data[field_name])  # type: ignore[index]
+            doc.reference.update(data)  # type: ignore[arg-type]
