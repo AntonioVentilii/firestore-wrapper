@@ -33,7 +33,7 @@ def get_data_type_str(data_type) -> str:
     """
     Names a data type. An unknown one raises ValueError.
 
-    :param data_type: str, int, float, bool or a list of one of them.
+    :param data_type: str, int, float, bool or a list, described by its first type.
 
     :return: The name, such as 'int' or 'list[str]'.
     """
@@ -55,7 +55,7 @@ def data_type_to_input_type(data_type) -> str:
     """
     Gives the HTML input type for a data type. An unknown one raises ValueError.
 
-    :param data_type: str, int, float, bool or a list of one of them.
+    :param data_type: str, int, float, bool or a list, described by its first type.
 
     :return: The input type, such as 'number' or 'list_text'.
     """
@@ -75,7 +75,8 @@ def data_type_to_input_type(data_type) -> str:
 
 class KeyInfo:
     """
-    A key of a schema: its name, whether it is required, its data type and the HTML input that fits it.
+    A key of a schema: its name, whether it is required, its data type and the HTML input that fits it. The key is a
+    name, alone or inside Optional.
     """
 
     def __init__(self, key: str, value):

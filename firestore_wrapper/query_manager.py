@@ -24,7 +24,8 @@ class QueryManager(FirestoreBase):
         Retrieves documents from a collection where the field matches a value using the specified operator.
 
         :param collection_name: The name of the collection.
-        :param field_name: The name of the field to filter by.
+        :param field_name: The path of the field to filter by: a dot reaches a nested field, and a name with other
+            signs goes in backticks.
         :param field_value: The value to match for the specified field.
         :param operator: Optional operator to use for the filter; defaults to '=='.
         :param parent_ref: Optional parent document reference.
@@ -41,7 +42,7 @@ class QueryManager(FirestoreBase):
         Retrieves data for documents from a collection where the field matches a value using the specified operator.
 
         :param collection_name: The name of the collection.
-        :param field_name: The field name to filter documents by.
+        :param field_name: The path of the field to filter by, as in get_collection_document_by_field.
         :param field_value: The field value to search for.
         :param operator: Optional operator to use for the filter; defaults to '=='.
         :param parent_ref: Optional parent document reference.

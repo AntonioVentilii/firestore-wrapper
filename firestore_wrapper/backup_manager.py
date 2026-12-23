@@ -40,8 +40,8 @@ class BackupManager(CollectionManager):
         Saves a backup of specified collections or all collections if none are specified. The backup is saved in the
         backup folder specified during the initialization of the FirestoreDB instance.
 
-        :param collections: Optional list of collection names to back up. If None, the ones given to the constructor, or
-            every collection of the database.
+        :param collections: Optional list of collection names to back up. If None or empty, the ones given to the
+            constructor, or every collection of the database.
         """
         if not self.backup_folder:
             print('Property backup_folder must be provided to save backup. Nothing will be done.')
