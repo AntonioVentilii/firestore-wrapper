@@ -43,9 +43,6 @@ Found in the code today. Do not copy them; a pull request that removes one remov
 3. **I/O in a constructor.** With a `backup_folder`, building a `FirestoreDB` looks for a recent backup
    and, when there is none, reads the collections and writes one
    ([`backup_manager.py:25`](../../firestore_wrapper/backup_manager.py)).
-4. **`change_field_name` copies instead of renaming.** It writes the new field but `update` leaves the
-   old one in place ([`utility_manager.py:28`](../../firestore_wrapper/utility_manager.py));
-   `change_field_name_for_all_documents` deletes it with `firestore.DELETE_FIELD`.
 5. **`schema_utils.py` has no `from __future__ import annotations`** but annotates
    `-> list[KeyInfo]` ([`schema_utils.py:101`](../../firestore_wrapper/schema_utils.py)), so importing it
    fails on Python 3.7 and 3.8, which `setup.py` promises.
