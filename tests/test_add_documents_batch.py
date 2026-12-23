@@ -69,6 +69,17 @@ class AddDocumentsBatch(unittest.TestCase):
 
                 self.assertEqual(commits(self.api), [])
 
+    def test_a_name_with_slashes_is_a_document_further_down(self):
+        self.db.add_documents_batch('users', [{'n': 1}, {'n': 2}], ['u1', 'a/b/u1'])
+
+        self.assertEqual(self.paths(), [['users/a/b/u1']])
+
+    def test_without_verbose_nothing_is_printed(self):
+        with mock.patch('builtins.print') as shown:
+            self.db.add_documents_batch('users', [{'n': 1}, {'n': 2}], ['u1', 'u2'])
+
+        shown.assert_not_called()
+
     def test_verbose_says_what_was_skipped_and_written(self):
         with mock.patch('builtins.print') as shown:
             self.db.add_documents_batch('users', [{'n': 1}, {'n': 2}], ['u1', 'u2'], verbose=True)

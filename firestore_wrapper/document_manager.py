@@ -89,13 +89,13 @@ class DocumentManager(CollectionManager):
                 validator(data)
         doc_refs = [self.create_doc_ref(collection_name, name, parent_ref=parent_ref) for name in names]
 
-        taken = set(self.get_document_names(collection_name, parent_ref=parent_ref))
+        taken = set() if overwrite else set(self.get_document_names(collection_name, parent_ref=parent_ref))
         writes = []
-        for doc_ref, data in zip(doc_refs, data_list):
-            if overwrite or doc_ref.id not in taken:
+        for name, doc_ref, data in zip(names, doc_refs, data_list):
+            if name not in taken:
                 writes.append((doc_ref, data))
             elif verbose:
-                print(f"Document with name '{doc_ref.id}' already exists. Skipping...")
+                print(f"Document with name '{name}' already exists. Skipping...")
 
         # Every batch is built, so every value encoded, before the first one is committed.
         batches = [self._batch(writes[i:i + MAX_BATCH_SIZE]) for i in range(0, len(writes), MAX_BATCH_SIZE)]
