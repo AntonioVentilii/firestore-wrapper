@@ -35,14 +35,31 @@ class EveryDocumentOfACollection(unittest.TestCase):
         db.change_field_name_for_all_documents('items', 'a.b', 'c')
         db.parse_field_from_string_to_float_for_all_documents('items', 'a.b')
 
+        db.change_field_name_for_all_documents('items', 'a.b', 'c.d', remove_old_field=False)
+
         self.assertEqual(
-            commits(api), [[('items/i1', ['`a.b`', 'c'], {'c': '1'})], [('items/i1', ['`a.b`'], {'a.b': 1.0})]]
+            commits(api),
+            [
+                [('items/i1', ['`a.b`', 'c'], {'c': '1'})],
+                [('items/i1', ['`a.b`'], {'a.b': 1.0})],
+                [('items/i1', ['`c.d`'], {'c.d': '1'})],
+            ],
         )
 
     def test_a_parse_to_float_writes_that_field_alone(self):
         self.db.parse_field_from_string_to_float_for_all_documents('items', 'price')
 
         self.assertEqual(commits(self.api), [[('items/i1', ['price'], {'price': 3.5})]])
+
+    def test_a_value_that_is_no_number_raises_after_the_ones_before_it(self):
+        db, api = recorded_database(
+            self, {'items/i0': {'price': '1'}, 'items/i1': {'price': 'free'}, 'items/i2': {'price': '3'}}
+        )
+
+        with self.assertRaises(ValueError):
+            db.parse_field_from_string_to_float_for_all_documents('items', 'price')
+
+        self.assertEqual(commits(api), [[('items/i0', ['price'], {'price': 1.0})]])
 
     def test_a_field_already_parsed_is_not_written_again(self):
         db, api = recorded_database(self, {'items/i1': {'price': 3.5}})
