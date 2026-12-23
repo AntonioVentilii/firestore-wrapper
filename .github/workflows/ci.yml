@@ -22,6 +22,8 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Lint, complexity and size of functions
         run: ruff check .
+      - name: No em dash, no en dash as a break
+        run: bash .github/scripts/check-dashes.sh
 
   types:
     runs-on: ubuntu-latest
