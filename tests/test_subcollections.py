@@ -22,6 +22,13 @@ class WithSubcollections(unittest.TestCase):
         self.assertEqual(data['id'], 'o1')
         self.assertEqual(data['lines']['l1']['notes']['n1'], {'text': 'fragile', 'id': 'n1'})
 
+    def test_a_field_with_the_name_of_a_subcollection_gives_way(self):
+        self.get.return_value = snapshot('o1', {'lines': 'a field'}, lines=[self.line])
+
+        data = self.db.get_document_data('orders', 'o1', with_subcollections=True)
+
+        self.assertEqual(list(data['lines']), ['l1'])
+
     def test_a_document_below_is_read_once_with_its_collection(self):
         self.db.get_document_data('orders', 'o1', with_subcollections=True)
 
