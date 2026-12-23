@@ -36,9 +36,10 @@ collections only.
 | Name | What |
 | ---- | ---- |
 | `Validator` | `Callable[[dict], None]`: the type of the `validator` parameters |
+| `MAX_BATCH_SIZE` | How many writes Firestore takes in one batch |
 | `create_doc_ref` | A `DocumentReference` for a name in a collection |
 | `add_document` | Write one document under a name or a generated id; validates, can merge |
-| `add_documents_batch` | Write many documents in batches of 500; skips existing names unless `overwrite` |
+| `add_documents_batch` | Write many documents in batches, checked before the first write; skips existing names unless `overwrite` |
 | `add_data` | Add a document with a generated id, no checks |
 | `get_document` | One document, as a snapshot |
 | `get_document_data` | One document's data, with its id and its subcollections on request |

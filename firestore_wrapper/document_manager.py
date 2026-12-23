@@ -1,12 +1,15 @@
 from __future__ import annotations
 
-from typing import Callable
+from typing import Callable, Sequence
 
 from google.cloud.firestore_v1 import DocumentReference, DocumentSnapshot
 
 from .collection_manager import CollectionManager
 
 Validator = Callable[[dict], None]
+
+# Firestore's limit.
+MAX_BATCH_SIZE = 500
 
 
 class DocumentManager(CollectionManager):
@@ -76,36 +79,33 @@ class DocumentManager(CollectionManager):
         :param overwrite: If True, existing documents will be overwritten. If False, they will be ignored.
         :param verbose: If True, print additional information during the operation.
         :param parent_ref: Optional parent document reference.
+
+        Every argument is checked before the first write: a ValueError, or what the validator raises, leaves the
+        collection as it was.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
+        names: Sequence[str | None] = document_names or [None] * len(data_list)
+        if len(names) != len(data_list):
+            raise ValueError('document_names must have a name for each item of data_list')
+        if validator:
+            for data in data_list:
+                validator(data)
+        documents = list(zip(data_list, names))
         existing_doc_names = self.get_document_names(collection_name, parent_ref=parent_ref)
-        max_batch_size = 500  # Firestore's limit
 
-        chunks = [data_list[i:i + max_batch_size] for i in range(0, len(data_list), max_batch_size)]
-        name_chunks = [document_names[i:i + max_batch_size] if document_names else None for i in
-                       range(0, len(document_names or []), max_batch_size)]
-
-        for chunk_index, chunk in enumerate(chunks):
+        for batch_number, start in enumerate(range(0, len(documents), MAX_BATCH_SIZE), start=1):
             batch = self.db.batch()
-            names_chunk = name_chunks[chunk_index] if name_chunks else [None] * len(chunk)
-
-            for index, data in enumerate(chunk):
-                if validator:
-                    validator(data)
-
-                document_name = names_chunk[index] if names_chunk else None
+            for data, document_name in documents[start:start + MAX_BATCH_SIZE]:
                 if document_name is None or document_name not in existing_doc_names or overwrite:
-                    doc_ref = parent_ref.collection(collection_name).document(document_name)  # type: ignore[union-attr]
-                    batch.set(doc_ref, data)
+                    batch.set(self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref), data)
                 elif verbose:
                     print(f"Document with name '{document_name}' already exists. Skipping...")
 
             try:
                 batch.commit()
                 if verbose:
-                    print(f"Batch {chunk_index + 1} write successful.")
+                    print(f"Batch {batch_number} write successful.")
             except Exception as e:
-                print(f"Batch {chunk_index + 1} write failed: {e}")
+                print(f"Batch {batch_number} write failed: {e}")
 
     def add_data(self, collection_name: str, data: dict, parent_ref: DocumentReference = None):
         parent_ref = parent_ref or self.db  # type: ignore[assignment]
