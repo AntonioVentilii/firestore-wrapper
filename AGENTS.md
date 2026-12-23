@@ -20,7 +20,7 @@ Things that are not obvious from the code:
   them: keep the old one working, or say so in the pull request.
 - **`FirestoreDB` is built from mixins** that chain their `__init__` with `super()` and keyword
   arguments ([`structure.md`](./docs/ai/structure.md)). A new constructor parameter goes through every
-  class on that chain.
+  class from `FirestoreDB` to the one that uses it.
 - **The collection, document and query methods work on the database root or under a document.** They take
   `parent_ref: DocumentReference = None` and start from `parent_ref or self.db`, so the same call
   reaches a subcollection ([`patterns.md`](./docs/ai/patterns.md)). `UtilityManager` and `BackupManager`
