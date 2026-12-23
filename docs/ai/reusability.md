@@ -26,7 +26,7 @@ collections only.
 | `get_collection` | The documents of a collection, as snapshots |
 | `get_collection_data` | Their data as a list of dicts, with the id when `with_id` |
 | `get_collection_data_as_dict` | Their data keyed by document id |
-| `get_collection_size` | How many documents |
+| `get_collection_size` | How many documents, counted by Firestore without reading them |
 | `get_collection_names` | The names of the collections |
 | `delete_collection` | Delete every document of a collection |
 
