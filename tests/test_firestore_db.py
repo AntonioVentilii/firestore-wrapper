@@ -113,6 +113,29 @@ class AddDocumentsBatch(unittest.TestCase):
 
         self.assertEqual([call.args[0] for call in documents.call_args_list], [f'u{n}' for n in range(1, 502)])
 
+    def test_the_names_are_read_only_when_one_could_be_taken(self):
+        cases = [({}, 0), ({'document_names': ['u1']}, 1), ({'document_names': ['u1'], 'overwrite': True}, 0)]
+        for arguments, reads in cases:
+            with self.subTest(**arguments):
+                db, client = database(self)
+                stream = client.collection.return_value.stream
+                stream.return_value = [mock.MagicMock(id='u0')]
+
+                db.add_documents_batch('users', [{'n': 1}], **arguments)
+
+                self.assertEqual(stream.call_count, reads)
+                self.assertEqual(client.batch.return_value.set.call_count, 1)
+
+    def test_overwrite_decides_for_a_name_already_taken(self):
+        for overwrite, writes in ((False, 0), (True, 1)):
+            with self.subTest(overwrite=overwrite):
+                db, client = database(self)
+                client.collection.return_value.stream.return_value = [mock.MagicMock(id='u1')]
+
+                db.add_documents_batch('users', [{'n': 1}], document_names=['u1'], overwrite=overwrite)
+
+                self.assertEqual(client.batch.return_value.set.call_count, writes)
+
 
 if __name__ == '__main__':
     unittest.main()

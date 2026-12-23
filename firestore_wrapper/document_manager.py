@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Callable, Sequence
 
-from google.cloud.firestore_v1 import DocumentReference, DocumentSnapshot
+from google.cloud.firestore_v1 import DocumentReference, DocumentSnapshot, WriteBatch
 
 from .collection_manager import CollectionManager
 
@@ -90,22 +90,20 @@ class DocumentManager(CollectionManager):
             for data in data_list:
                 validator(data)
         documents = list(zip(data_list, names))
-        existing_doc_names = self.get_document_names(collection_name, parent_ref=parent_ref)
+        # Reading the names costs one read per document of the collection: only when a name could be taken.
+        existing_doc_names: set[str] = set()
+        if document_names and not overwrite:
+            existing_doc_names.update(self.get_document_names(collection_name, parent_ref=parent_ref))
 
         for batch_number, start in enumerate(range(0, len(documents), MAX_BATCH_SIZE), start=1):
             batch = self.db.batch()
             for data, document_name in documents[start:start + MAX_BATCH_SIZE]:
-                if document_name is None or document_name not in existing_doc_names or overwrite:
+                if document_name not in existing_doc_names:
                     batch.set(self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref), data)
                 elif verbose:
                     print(f"Document with name '{document_name}' already exists. Skipping...")
 
-            try:
-                batch.commit()
-                if verbose:
-                    print(f"Batch {batch_number} write successful.")
-            except Exception as e:
-                print(f"Batch {batch_number} write failed: {e}")
+            _commit(batch, batch_number, verbose=verbose)
 
     def add_data(self, collection_name: str, data: dict, parent_ref: DocumentReference = None):
         parent_ref = parent_ref or self.db  # type: ignore[assignment]
@@ -199,3 +197,12 @@ class DocumentManager(CollectionManager):
                                                                          with_subcollections=with_subcollections)
                 data[subcollection.id] = sub_data
         return data
+
+
+def _commit(batch: WriteBatch, batch_number: int, *, verbose: bool) -> None:
+    try:
+        batch.commit()
+        if verbose:
+            print(f'Batch {batch_number} write successful.')
+    except Exception as e:
+        print(f'Batch {batch_number} write failed: {e}')
