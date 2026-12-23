@@ -64,6 +64,19 @@ class BackupOnConstruction(unittest.TestCase):
             db.save_collections_backup()
             logger.warning.assert_called_once()
 
+    def test_the_latest_backup_is_the_one_that_counts(self):
+        self.past_backup(days=30)
+        self.past_backup(days=2)
+
+        self.assertEqual(len(self.backups()), 2)
+
+    def test_a_backup_is_text_people_can_read(self):
+        self.document.to_dict.return_value = {'name': 'Zo\u00eb'}
+
+        (backup,) = self.backups()
+
+        self.assertIn('Zo\u00eb', (backup / 'users.json').read_text(encoding='utf-8'))
+
     def test_max_days_moves_the_limit(self):
         self.past_backup(days=2)
         db = FirestoreDB(credentials_path='key.json', collections=['users'], backup_folder=str(self.folder))
