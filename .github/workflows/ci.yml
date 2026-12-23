@@ -81,7 +81,10 @@ jobs:
         with:
           python-version: '3.9'
       - name: Install the library with its oldest google-cloud-firestore
-        run: pip install -e . "$(sed -nE "s/.*'(google-cloud-firestore)>=([0-9.]+)'.*/\1==\2/p" setup.py)"
+        run: |
+          oldest="$(sed -nE "s/.*'(google-cloud-firestore)>=([0-9.]+)'.*/\1==\2/p" setup.py)"
+          test -n "$oldest"
+          pip install -e . "$oldest"
       - name: Unit tests
         run: python -m unittest discover -s tests -t .
 
