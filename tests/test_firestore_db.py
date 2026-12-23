@@ -59,6 +59,18 @@ class ParentRef(unittest.TestCase):
         client.collection.assert_not_called()
 
 
+class MissingDocument(unittest.TestCase):
+    def test_its_data_is_none_whatever_is_asked_with_it(self):
+        db, client = database(self)
+        document = client.collection.return_value.document.return_value
+        document.get.return_value.to_dict.return_value = None
+        document.collections.return_value = [mock.MagicMock(id='items')]
+
+        for asked in ({}, {'with_id': True}, {'with_subcollections': True}):
+            with self.subTest(**asked):
+                self.assertIsNone(db.get_document_data('users', 'u1', **asked))
+
+
 class AddDocumentsBatch(unittest.TestCase):
     def test_more_than_500_documents_go_in_two_batches(self):
         db, client = database(self)

@@ -41,7 +41,7 @@ collections only.
 | `add_documents_batch` | Write many documents in batches of 500; skips existing names unless `overwrite` |
 | `add_data` | Add a document with a generated id, no checks |
 | `get_document` | One document, as a snapshot |
-| `get_document_data` | One document's data, with its id and its subcollections on request |
+| `get_document_data` | One document's data, with its id and its subcollections on request; `None` when it does not exist |
 | `get_document_names` | The ids of a collection's documents |
 | `update_document` | Update fields; creates the document when `create_if_missing` |
 | `delete_document` | Delete one document |
