@@ -56,8 +56,8 @@ class UtilityManager(FirestoreBase):
     def parse_field_from_string_to_float_for_all_documents(self, collection_name: str, field_name: str):
         """
         Parses a specified field from string to float for all documents in a collection. Documents without the field, or
-        where it is a float already, are skipped. A value float() cannot read raises, and the documents before it stay
-        converted: fix it and run again.
+        where it is a float already, are skipped. When float() cannot read a value it raises: the documents before it
+        are already converted, so correct the value and run again.
 
         :param collection_name: The name of the collection.
         :param field_name: The name of the field to parse.
