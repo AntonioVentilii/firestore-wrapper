@@ -73,7 +73,7 @@ collections only.
 | ---- | ---- |
 | `backup_folder` | The folder, with `~` expanded |
 | `save_collections_backup` | Write each collection to `<backup_folder>/db_backup/<YYYY-MM-DD HHMMSS>/<collection>.json` |
-| `ensure_backup` | Back up when the latest backup is older than `max_days` (7) |
+| `ensure_backup` | Back up when the latest backup is older than `max_days` |
 
 ## Schemas, `schema_utils`
 
