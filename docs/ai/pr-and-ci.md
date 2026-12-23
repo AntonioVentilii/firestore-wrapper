@@ -40,11 +40,12 @@ which fails unless every other job succeeded: a new job goes in its `needs`.
 | `size` | the length of each Python file, duplicated code | [`check-file-length.sh`](../../.github/scripts/check-file-length.sh), [`.jscpd.json`](../../.jscpd.json) |
 | `unit-tests` | the tests, on the oldest and the newest Python they pass on | [`ci.yml`](../../.github/workflows/ci.yml) |
 
-A `# noqa: ...` or a `# type: ignore[...]` on a line is that line's baseline: the code that was over a
-limit when the gate came in. The boolean flags and the long signatures of the public API keep theirs, since
-apps call them; every other one goes in the pull request that fixes its line, and the gate fails on one no longer needed. A pull
-request that lowers the duplication lowers the threshold with it. Never add a baseline, raise a limit or
-loosen a threshold to get to green (rule 11 of the standard): change the code.
+A `# noqa: ...` or a `# type: ignore[...]` on a line is that line's baseline: the code that was over
+a limit when the gate came in. The boolean flags and the long signatures of the public API keep
+theirs, since apps call them; every other one goes in the pull request that fixes its line, and the
+gate fails on one no longer needed. A pull request that lowers the duplication lowers the threshold
+with it. Never add a baseline, raise a limit or loosen a threshold to get to green (rule 11 of the
+standard): change the code.
 
 ## Before opening a pull request
 
