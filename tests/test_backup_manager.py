@@ -17,7 +17,8 @@ class BackupOnConstruction(unittest.TestCase):
         document = mock.MagicMock(id='u1')
         document.to_dict.return_value = {'name': 'Ada'}
         _, client_class = patched_google(self)
-        client_class.return_value.collection.return_value.stream.return_value = [document]
+        self.client = client_class.return_value
+        self.client.collection.return_value.stream.return_value = [document]
 
     def backups(self) -> list:
         """The backups on disk after building a FirestoreDB on the folder."""
@@ -61,6 +62,46 @@ class BackupOnConstruction(unittest.TestCase):
 
             db.save_collections_backup()
             logger.warning.assert_called_once()
+
+    def test_max_days_moves_the_limit(self):
+        self.past_backup(days=2)
+        db = FirestoreDB(credentials_path='key.json', collections=['users'], backup_folder=str(self.folder))
+
+        db.ensure_backup(max_days=3)
+        self.assertEqual(len(list((self.folder / 'db_backup').iterdir())), 1)
+
+        db.ensure_backup(max_days=1)
+        self.assertEqual(len(list((self.folder / 'db_backup').iterdir())), 2)
+
+    def test_whatever_else_is_in_the_folder_is_not_a_backup(self):
+        (self.folder / 'db_backup' / 'notes').mkdir(parents=True)
+        (self.folder / 'db_backup' / datetime.now().strftime('%Y-%m-%d 000000')).write_text('a file, not a backup')
+
+        self.assertEqual(len(self.backups()), 3)
+
+    def test_the_folder_can_start_from_the_home_and_change(self):
+        db = FirestoreDB(credentials_path='key.json')
+        self.assertIsNone(db.backup_folder)
+
+        with mock.patch.dict('os.environ', {'HOME': '/home/ada', 'USERPROFILE': '/home/ada'}):
+            db.backup_folder = '~/copies'
+            self.assertEqual(db.backup_folder, '/home/ada/copies')
+
+    def test_the_collections_are_the_ones_asked_then_the_objects_then_all(self):
+        self.client.collections.return_value = [mock.MagicMock(id=name) for name in ('users', 'orders', 'logs')]
+        for own, asked, saved in (
+            (['users'], ['orders'], ['orders.json']),
+            (['users'], None, ['users.json']),
+            (None, None, ['logs.json', 'orders.json', 'users.json']),
+        ):
+            with self.subTest(own=own, asked=asked), tempfile.TemporaryDirectory() as folder:
+                db = FirestoreDB(credentials_path='key.json', collections=own)
+                db.backup_folder = folder
+
+                db.save_collections_backup(asked)
+
+                (backup,) = (Path(folder) / 'db_backup').iterdir()
+                self.assertEqual(sorted(path.name for path in backup.iterdir()), saved)
 
 
 if __name__ == '__main__':
