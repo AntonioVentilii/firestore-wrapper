@@ -84,8 +84,7 @@ class KeyInfo:
             'Data Type Str': self.data_type_str,
             'Input Type': self.input_type,
         }
-        text = ', '.join(f'{k}: {v}' for k, v in desc.items())
-        return f'KeyInfo({text})'
+        return 'KeyInfo(' + ', '.join(f'{name}: {value}' for name, value in desc.items()) + ')'
 
 
 def get_schema_keys(schema: Schema) -> list[KeyInfo]:

@@ -48,6 +48,5 @@ class QueryManager(FirestoreBase):
 
         :return: A list of dictionaries containing the data of matching documents.
         """
-        data = self.get_collection_document_by_field(collection_name, field_name, field_value, operator=operator,
-                                                     parent_ref=parent_ref)
-        return [doc.to_dict() for doc in data]  # type: ignore[misc]
+        return [doc.to_dict() for doc in self.get_collection_document_by_field(  # type: ignore[misc]
+            collection_name, field_name, field_value, operator=operator, parent_ref=parent_ref)]

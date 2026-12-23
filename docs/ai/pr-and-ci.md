@@ -35,7 +35,7 @@ which fails unless every other job succeeded: a new job goes in its `needs`.
 
 | Job | What it checks | Where the limits are |
 | --- | -------------- | -------------------- |
-| `lint` | pyflakes and pycodestyle, the size and nesting of functions, boolean flags, commented-out code, straight code, sorted imports, names, quotes; the dash rule | [`ruff.toml`](../../ruff.toml), [`check-dashes.sh`](../../.github/scripts/check-dashes.sh) |
+| `lint` | pyflakes and pycodestyle, the size and nesting of functions, boolean flags, commented-out code, straight code, likely bugs, bare numbers, names, sorted imports, current syntax, quotes; the dash rule | [`ruff.toml`](../../ruff.toml), [`check-dashes.sh`](../../.github/scripts/check-dashes.sh) |
 | `types` | mypy on the package | [`mypy.ini`](../../mypy.ini) |
 | `size` | the length of each Python file, duplicated code | [`check-file-length.sh`](../../.github/scripts/check-file-length.sh), [`.jscpd.json`](../../.jscpd.json) |
 | `unit-tests` | the tests, on the oldest and the newest Python they pass on | [`ci.yml`](../../.github/workflows/ci.yml) |
