@@ -95,8 +95,8 @@ Cite its rules by number and name ("rule 5, one value, one place"). This reposit
 
 ## Truth hierarchy
 
-Highest wins: the code on `main`, then CI, then `CODEOWNERS` (none yet), then `docs/ai/**`, then this
-file, then tool layers ([`CLAUDE.md`](./CLAUDE.md) and the like). On a contradiction, stop and ask.
+When two sources disagree, the [standard](./docs/ai/code-standard.md#truth-hierarchy) says which one wins. On a
+contradiction, stop and ask.
 
 ## Keep these docs true
 
