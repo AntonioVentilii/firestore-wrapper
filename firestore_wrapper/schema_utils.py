@@ -21,21 +21,21 @@ def extract_data_type(data_type) -> type:
 def get_data_type_str(data_type) -> str:
     if isinstance(data_type, list):
         return f'list[{get_data_type_str(extract_data_type(data_type[0]))}]'
-    _check_known_type(data_type)
-    return data_type.__name__
+    return _known_type(data_type).__name__
 
 
 def data_type_to_input_type(data_type) -> str:
     if isinstance(data_type, list):
         return f'list_{data_type_to_input_type(extract_data_type(data_type[0]))}'
-    _check_known_type(data_type)
-    return INPUT_TYPES[data_type]
+    return INPUT_TYPES[_known_type(data_type)]
 
 
-def _check_known_type(data_type):
-    # By identity: a nested schema has no hash, and some foreign types compare equal to the built-in ones.
-    if not any(data_type is known for known in INPUT_TYPES):
-        raise ValueError(f'Unknown data type: {data_type}')
+def _known_type(data_type) -> type:
+    for known in INPUT_TYPES:
+        # By identity: a nested schema has no hash, and some foreign types compare equal to the built-in ones.
+        if data_type is known:
+            return known
+    raise ValueError(f'Unknown data type: {data_type}')
 
 
 class KeyInfo:
