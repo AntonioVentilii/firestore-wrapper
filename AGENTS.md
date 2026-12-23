@@ -26,7 +26,7 @@ Things that are not obvious from the code:
   reaches a subcollection ([`patterns.md`](./docs/ai/patterns.md)). `UtilityManager` and `BackupManager`
   take none: they work on top-level collections only.
 - **A `backup_folder` can make the constructor read the database.** `BackupManager.__init__` calls
-  `ensure_backup()` ([`backup_manager.py:29`](./firestore_wrapper/backup_manager.py)): with no backup
+  `ensure_backup()` ([`backup_manager.py:25`](./firestore_wrapper/backup_manager.py)): with no backup
   from the last week it reads the collections and writes a new one, otherwise it only looks at the folder.
 - **A `v*` tag is a release.** [`publish-to-pypi.yml`](./.github/workflows/publish-to-pypi.yml) builds
   and uploads to PyPI the commit a `v*` tag points to; the version is `version=` in `setup.py`
