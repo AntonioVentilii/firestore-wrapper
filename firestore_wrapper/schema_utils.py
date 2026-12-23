@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from typing import Any
-
 from schema import And, Optional, Schema, SchemaError
 
 
@@ -13,14 +11,14 @@ def validate_data(data: dict, data_schema: Schema) -> None:
         print("Data is invalid:", str(e))
 
 
-def extract_data_type(data_type: Any) -> Any:
+def extract_data_type(data_type: object) -> object:
     if isinstance(data_type, And):
         return data_type.args[0]
     else:
         return data_type
 
 
-def get_data_type_str(data_type: Any) -> str:
+def get_data_type_str(data_type: object) -> str:
     if data_type is str:
         return 'str'
     elif data_type is int:
@@ -35,7 +33,7 @@ def get_data_type_str(data_type: Any) -> str:
         raise ValueError(f'Unknown data type: {data_type}')
 
 
-def data_type_to_input_type(data_type: Any) -> str:
+def data_type_to_input_type(data_type: object) -> str:
     if data_type is str:
         return 'text'
     elif data_type is int:
@@ -52,7 +50,7 @@ def data_type_to_input_type(data_type: Any) -> str:
 
 class KeyInfo:
 
-    def __init__(self, key: str | Optional, value: Any) -> None:
+    def __init__(self, key: str | Optional, value: object) -> None:
         self._key = key
         self._value = value
 
@@ -64,7 +62,7 @@ class KeyInfo:
             return self._key
 
     @property
-    def value(self) -> Any:
+    def value(self) -> object:
         return self._value
 
     @property
@@ -72,7 +70,7 @@ class KeyInfo:
         return not isinstance(self._key, Optional)
 
     @property
-    def data_type(self) -> Any:
+    def data_type(self) -> object:
         return extract_data_type(self.value)
 
     @property

@@ -25,11 +25,11 @@ class BackupManager(CollectionManager):
         self.ensure_backup()
 
     @property
-    def backup_folder(self) -> str:
+    def backup_folder(self) -> str | None:
         v = self._backup_folder
         if v is not None and '~' in v:
             v = os.path.expanduser(v)
-        return v  # type: ignore[return-value]
+        return v
 
     @backup_folder.setter
     def backup_folder(self, value: str | None) -> None:
