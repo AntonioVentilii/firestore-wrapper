@@ -27,11 +27,14 @@ class DocumentManager(CollectionManager):
         Creates a document reference for a specific document in a collection.
 
         :param collection_name: The name of the collection.
-        :param document_name: Optional name of the document.
+        :param document_name: Optional name of the document. Without one Firestore makes up a unique id; an empty one
+            raises ValueError.
         :param parent_ref: Optional parent document reference.
 
         :return: A DocumentReference object for the specified document.
         """
+        if document_name == '':
+            raise ValueError('document_name cannot be empty')
         return self._collection_ref(collection_name, parent_ref).document(document_name)
 
     def add_document(self, collection_name: str, data: dict, document_name: str = None, id_as_name: bool = False,  # noqa: FBT001, FBT002, PLR0913
