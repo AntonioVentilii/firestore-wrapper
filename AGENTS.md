@@ -39,7 +39,7 @@ Things that are not obvious from the code:
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -e . -r requirements-dev.txt           # the library, its dependencies and the gate's tools
-python -m unittest discover -s tests -t .          # the tests, on a mocked client
+python -m unittest discover -s tests -t .          # the tests, the network mocked
 ruff check . && mypy                               # lint and types
 python setup.py sdist bdist_wheel                  # what the publish workflow builds (needs wheel)
 ```
@@ -60,7 +60,7 @@ talks to a real Firestore project without a service account key, and no agent us
 | [`firestore_wrapper/utility_manager.py`](./firestore_wrapper/utility_manager.py) | `UtilityManager`: rename a field, parse a field to float |
 | [`firestore_wrapper/backup_manager.py`](./firestore_wrapper/backup_manager.py) | `BackupManager`: collections saved as JSON files |
 | [`firestore_wrapper/schema_utils.py`](./firestore_wrapper/schema_utils.py) | `KeyInfo`, `get_schema_keys`, `validate_data`: helpers on a `schema.Schema` |
-| [`tests/`](./tests/) | Unit tests, `unittest`, the client mocked |
+| [`tests/`](./tests/) | Unit tests, `unittest`, the network mocked |
 | [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) | The quality gate on every pull request |
 | [`.github/workflows/publish-to-pypi.yml`](./.github/workflows/publish-to-pypi.yml) | Build and upload to PyPI on a `v*` tag |
 
@@ -75,7 +75,7 @@ Cite its rules by number and name ("rule 5, one value, one place"). This reposit
   apps on PyPI call it and subclass it.
 - **One concern, one manager.** New behaviour goes in the manager that owns it, never in `core.py`,
   which only combines them.
-- **No real Firestore in development or tests.** Tests mock the client; a real project needs a key
+- **No real Firestore in development or tests.** Tests mock the network; a real project needs a key
   Antonio provides.
 - **The repository is public.** A security problem goes to Antonio privately, never into a pull
   request, issue or comment ([`docs/ai/governance.md`](./docs/ai/governance.md#security)).

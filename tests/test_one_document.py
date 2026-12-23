@@ -82,14 +82,14 @@ class UpdatingADocument(unittest.TestCase):
 
     def test_the_validator_stops_the_write(self):
         for create_if_missing in (False, True):
-            with self.subTest(create_if_missing=create_if_missing), self.assertRaises(ValueError):
-                self.db.update_document(
-                    'users',
-                    'u1',
-                    {'age': -1},
-                    validator=mock.Mock(side_effect=ValueError('age')),
-                    create_if_missing=create_if_missing,
-                )
+            validator = mock.Mock(side_effect=ValueError('age'))
+            with self.subTest(create_if_missing=create_if_missing):
+                with self.assertRaises(ValueError):
+                    self.db.update_document(
+                        'users', 'u1', {'age': -1}, validator=validator, create_if_missing=create_if_missing
+                    )
+
+                validator.assert_called_once_with({'age': -1})
 
         self.assertEqual(commits(self.api), [])
 

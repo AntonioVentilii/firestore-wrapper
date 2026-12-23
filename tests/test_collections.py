@@ -59,6 +59,15 @@ class QueryingByField(unittest.TestCase):
                 self.assertEqual((asked.field.field_path, asked.value.integer_value), ('age', 30))
                 self.assertEqual(asked.op.name, operator)
 
+    def test_as_snapshots_the_operator_is_equality_unless_given(self):
+        db, api = recorded_database(self, STORED)
+
+        documents = list(db.get_collection_document_by_field('users', 'age', 30))
+
+        self.assertEqual([document.id for document in documents], ['u1', 'u2'])
+        asked = api.run_query.call_args[1]['request']['structured_query'].where.field_filter
+        self.assertEqual(asked.op.name, 'EQUAL')
+
 
 if __name__ == '__main__':
     unittest.main()
