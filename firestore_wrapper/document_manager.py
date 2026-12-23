@@ -8,7 +8,7 @@ from .collection_manager import CollectionManager
 
 Validator = Callable[[dict], None]
 
-# Firestore's limit.
+# How many documents go in one commit.
 MAX_BATCH_SIZE = 500
 
 
@@ -70,7 +70,8 @@ class DocumentManager(CollectionManager):
                             validator: Validator = None, overwrite: bool = False, verbose: bool = False,  # noqa: FBT001, FBT002
                             parent_ref: DocumentReference = None):
         """
-        Adds or updates multiple documents in a specified collection using batch operations.
+        Adds or updates multiple documents in a specified collection using batch operations. Every argument is checked
+        before the first write: a wrong name, value or document raises and leaves the collection as it was.
 
         :param collection_name: The collection to which documents will be added.
         :param data_list: List of data dictionaries for each document.
@@ -79,28 +80,33 @@ class DocumentManager(CollectionManager):
         :param overwrite: If True, existing documents will be overwritten. If False, they will be ignored.
         :param verbose: If True, print additional information during the operation.
         :param parent_ref: Optional parent document reference.
-
-        Every argument is checked before the first write: a ValueError, or what the validator raises, leaves the
-        collection as it was.
         """
-        names: Sequence[str | None] = document_names or [None] * len(data_list)
+        names: Sequence[str | None] = [None] * len(data_list) if document_names is None else document_names
         if len(names) != len(data_list):
             raise ValueError('document_names must have a name for each item of data_list')
         if validator:
             for data in data_list:
                 validator(data)
-        documents = list(zip(data_list, names))
-        existing_doc_names = self.get_document_names(collection_name, parent_ref=parent_ref)
+        doc_refs = [self.create_doc_ref(collection_name, name, parent_ref=parent_ref) for name in names]
 
-        for batch_number, start in enumerate(range(0, len(documents), MAX_BATCH_SIZE), start=1):
-            batch = self.db.batch()
-            for data, document_name in documents[start:start + MAX_BATCH_SIZE]:
-                if document_name is None or document_name not in existing_doc_names or overwrite:
-                    batch.set(self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref), data)
-                elif verbose:
-                    print(f"Document with name '{document_name}' already exists. Skipping...")
+        taken = set(self.get_document_names(collection_name, parent_ref=parent_ref))
+        writes = []
+        for doc_ref, data in zip(doc_refs, data_list):
+            if overwrite or doc_ref.id not in taken:
+                writes.append((doc_ref, data))
+            elif verbose:
+                print(f"Document with name '{doc_ref.id}' already exists. Skipping...")
 
+        # Every batch is built, so every value encoded, before the first one is committed.
+        batches = [self._batch(writes[i:i + MAX_BATCH_SIZE]) for i in range(0, len(writes), MAX_BATCH_SIZE)]
+        for batch_number, batch in enumerate(batches, start=1):
             _commit(batch, batch_number, verbose=verbose)
+
+    def _batch(self, writes: list[tuple[DocumentReference, dict]]) -> WriteBatch:
+        batch = self.db.batch()
+        for doc_ref, data in writes:
+            batch.set(doc_ref, data)
+        return batch
 
     def add_data(self, collection_name: str, data: dict, parent_ref: DocumentReference = None):
         parent_ref = parent_ref or self.db  # type: ignore[assignment]

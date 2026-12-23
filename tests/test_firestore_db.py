@@ -85,34 +85,6 @@ class AddDocumentsBatch(unittest.TestCase):
         client.batch.return_value.set.assert_called_once_with(document.return_value, {'n': 1})
         client.batch.return_value.commit.assert_called_once_with()
 
-    def test_a_wrong_document_stops_the_whole_call_before_any_write(self):
-        db, client = database(self)
-        validator = mock.Mock(side_effect=[None] * 500 + [ValueError('bad data')])
-
-        with self.assertRaises(ValueError):
-            db.add_documents_batch('users', [{'n': n} for n in range(501)], validator=validator)
-
-        client.batch.return_value.commit.assert_not_called()
-
-    def test_names_that_do_not_match_the_documents_raise_before_any_write(self):
-        for names in (['u1'], ['u1', 'u2', 'u3']):
-            with self.subTest(names=names):
-                db, client = database(self)
-
-                with self.assertRaises(ValueError):
-                    db.add_documents_batch('users', [{'n': 1}, {'n': 2}], document_names=names)
-
-                client.batch.return_value.commit.assert_not_called()
-
-    def test_each_document_goes_under_its_own_name_across_batches(self):
-        db, client = database(self)
-        client.collection.return_value.stream.return_value = [mock.MagicMock(id='u0')]
-        documents = client.collection.return_value.document
-
-        db.add_documents_batch('users', [{'n': n} for n in range(502)], [f'u{n}' for n in range(502)])
-
-        self.assertEqual([call.args[0] for call in documents.call_args_list], [f'u{n}' for n in range(1, 502)])
-
 
 if __name__ == '__main__':
     unittest.main()

@@ -20,8 +20,8 @@
   take `validator: Validator = None` (`Callable[[dict], None]`,
   [`document_manager.py:9`](../../firestore_wrapper/document_manager.py)) and call it on the data
   before writing; the validator raises when the data is wrong. `add_data` is the write without one.
-- **Batches of at most `MAX_BATCH_SIZE` writes**, Firestore's limit, committed one batch at a time after
-  every argument was checked
+- **Batches of at most `MAX_BATCH_SIZE` writes**, all built before the first is committed, so a wrong
+  argument writes nothing
   ([`document_manager.py:82`](../../firestore_wrapper/document_manager.py)).
 - **Snapshots or dicts, said in the name.** `get_document` and `get_collection` return Firestore
   snapshots; `get_document_data` and `get_collection_data*` return plain dicts (`doc.to_dict()`).
