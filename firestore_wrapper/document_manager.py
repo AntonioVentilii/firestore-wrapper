@@ -143,6 +143,8 @@ class DocumentManager(CollectionManager):
         :param validator: Optional callable to validate the data dictionary.
         :param create_if_missing: If True, create the document if it does not exist.
         :param parent_ref: Optional parent document reference.
+
+        :return: The name of the document with create_if_missing, None without.
         """
         if create_if_missing:
             return self.add_document(collection_name, data, document_name, validator=validator, merge_if_existing=True,
