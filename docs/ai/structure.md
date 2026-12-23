@@ -13,7 +13,7 @@ FirestoreDB -> BackupManager -> DocumentManager -> CollectionManager -> QueryMan
 ```
 
 Each `__init__` takes keyword arguments and passes them on with `super().__init__(...)`
-([`collection_manager.py:18`](../../firestore_wrapper/collection_manager.py)), so `FirestoreBase`
+(`CollectionManager.__init__` in [`collection_manager.py`](../../firestore_wrapper/collection_manager.py)), so `FirestoreBase`
 builds the client once and every manager shares `self.db`. A class that drops a keyword or calls a
 base class by name breaks the chain for the classes after it (the history has one such fix,
 "wrong inheritance in class DocumentManager").
