@@ -63,10 +63,10 @@ Found in the code today. Do not copy them; a pull request that removes one remov
 10. **`add_collection` creates nothing.** Firestore creates a collection with its first document;
     `parent_ref.collection(name)` only builds a reference, so `add_collection` and `init_collections`
     have no effect on the server ([`collection_manager.py:29`](../../firestore_wrapper/collection_manager.py)).
-11. **`UtilityManager` and `BackupManager` have no `parent_ref`.** They work only on top-level
-    collections ([`utility_manager.py:28`](../../firestore_wrapper/utility_manager.py),
-    [`backup_manager.py:56`](../../firestore_wrapper/backup_manager.py)), so a backup leaves out every
-    subcollection.
+11. **`UtilityManager` and `BackupManager` have no `parent_ref`.** The first reaches a subcollection only by
+    its path (`users/u1/items`, [`utility_manager.py`](../../firestore_wrapper/utility_manager.py)); the second
+    takes top-level collections only ([`backup_manager.py`](../../firestore_wrapper/backup_manager.py)), so a
+    backup leaves out every subcollection.
 12. **Boolean flag parameters** (`with_id`, `id_as_name`, `merge_if_existing`, `overwrite`, `verbose`,
     `create_if_missing`, `with_subcollections`, `remove_old_field`) switch what a method does (rule 9).
     They are public API and stay; a new method does not add one.
