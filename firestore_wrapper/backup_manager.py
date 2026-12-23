@@ -53,19 +53,17 @@ class BackupManager(CollectionManager):
         collection_names = collections or self.collections_to_backup or self.get_collection_names()
 
         backups_path = os.path.join(self.backup_folder, BACKUPS_FOLDER)
-        backup_path = os.path.join(backups_path, datetime.now().strftime(BACKUP_NAME_FORMAT))
         os.makedirs(backups_path, exist_ok=True)
 
-        # Written aside first: a backup that stops halfway must not pass for a recent one.
-        with tempfile.TemporaryDirectory(dir=backups_path) as unfinished_path:
+        # Written aside and moved in one step: a backup that stops halfway must not pass for a recent one.
+        with tempfile.TemporaryDirectory(dir=backups_path) as aside:
+            unfinished_path = os.path.join(aside, 'backup')
+            os.mkdir(unfinished_path)
             for collection_name in collection_names:
-                collection_data = self.get_collection_data_as_dict(collection_name)
                 with open(os.path.join(unfinished_path, f'{collection_name}.json'), 'w', encoding='utf-8') as f:
-                    json.dump(collection_data, f, ensure_ascii=False, indent=4)
-
-            os.makedirs(backup_path, exist_ok=True)
-            for file_name in os.listdir(unfinished_path):
-                os.replace(os.path.join(unfinished_path, file_name), os.path.join(backup_path, file_name))
+                    json.dump(self.get_collection_data_as_dict(collection_name), f, ensure_ascii=False, indent=4)
+            backup_path = _free_backup_path(backups_path)
+            os.rename(unfinished_path, backup_path)
 
         print(f"Backup completed at {backup_path}")
 
@@ -104,3 +102,11 @@ class BackupManager(CollectionManager):
                 print(f"Latest DB backup: {latest_backup_date}")
         else:
             self.save_collections_backup()
+
+
+def _free_backup_path(backups_path: str) -> str:
+    # Two backups can end in the same second, and a name holds no more than the second.
+    moment = datetime.now()
+    while os.path.exists(os.path.join(backups_path, moment.strftime(BACKUP_NAME_FORMAT))):
+        moment += timedelta(seconds=1)
+    return os.path.join(backups_path, moment.strftime(BACKUP_NAME_FORMAT))

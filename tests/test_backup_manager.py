@@ -56,14 +56,23 @@ class BackupOnConstruction(unittest.TestCase):
         (backup,) = self.backups()
         self.assertEqual([path.name for path in backup.iterdir()], ['users.json'])
 
-    def test_two_backups_in_the_same_second_end_in_one_folder(self):
+    def test_a_backup_that_cannot_be_moved_in_place_does_not_count(self):
+        with mock.patch('firestore_wrapper.backup_manager.os.rename', side_effect=OSError('disk')):
+            with self.assertRaises(OSError):
+                self.backups()
+
+        self.assertEqual(list((self.folder / 'db_backup').iterdir()), [])
+
+    def test_two_backups_in_the_same_second_are_two_folders(self):
         with mock.patch('firestore_wrapper.backup_manager.datetime', wraps=datetime) as clock:
             clock.now.return_value = datetime(2026, 12, 23, 10, 30)
             db = FirestoreDB(credentials_path='key.json', collections=['users'], backup_folder=str(self.folder))
             db.save_collections_backup()
 
-        (backup,) = (self.folder / 'db_backup').iterdir()
-        self.assertEqual([path.name for path in backup.iterdir()], ['users.json'])
+        backups = sorted((self.folder / 'db_backup').iterdir())
+        self.assertEqual([backup.name for backup in backups], ['2026-12-23 103000', '2026-12-23 103001'])
+        for backup in backups:
+            self.assertEqual([path.name for path in backup.iterdir()], ['users.json'])
 
 
 if __name__ == '__main__':
