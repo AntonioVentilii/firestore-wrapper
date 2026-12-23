@@ -57,7 +57,7 @@ class DocumentManager(CollectionManager):
         if validator:
             validator(data)
         # Without a name Firestore makes up a unique id.
-        doc_ref = self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref)
+        doc_ref = self.create_doc_ref(collection_name, document_name or None, parent_ref=parent_ref)
         doc_ref.set(data, merge=merge_if_existing)
         return doc_ref.id
 
