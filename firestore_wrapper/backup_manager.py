@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 from datetime import datetime, timedelta
 
 from .collection_manager import CollectionManager
@@ -51,14 +52,20 @@ class BackupManager(CollectionManager):
             return
         collection_names = collections or self.collections_to_backup or self.get_collection_names()
 
-        backup_path = os.path.join(self.backup_folder, BACKUPS_FOLDER, datetime.now().strftime(BACKUP_NAME_FORMAT))
-        os.makedirs(backup_path, exist_ok=True)
+        backups_path = os.path.join(self.backup_folder, BACKUPS_FOLDER)
+        backup_path = os.path.join(backups_path, datetime.now().strftime(BACKUP_NAME_FORMAT))
+        os.makedirs(backups_path, exist_ok=True)
 
-        for collection_name in collection_names:
-            collection_data = self.get_collection_data_as_dict(collection_name)
-            file_path = os.path.join(backup_path, f"{collection_name}.json")
-            with open(file_path, 'w', encoding='utf-8') as f:
-                json.dump(collection_data, f, ensure_ascii=False, indent=4)
+        # Written aside first: a backup that stops halfway must not pass for a recent one.
+        with tempfile.TemporaryDirectory(dir=backups_path) as unfinished_path:
+            for collection_name in collection_names:
+                collection_data = self.get_collection_data_as_dict(collection_name)
+                with open(os.path.join(unfinished_path, f'{collection_name}.json'), 'w', encoding='utf-8') as f:
+                    json.dump(collection_data, f, ensure_ascii=False, indent=4)
+
+            os.makedirs(backup_path, exist_ok=True)
+            for file_name in os.listdir(unfinished_path):
+                os.replace(os.path.join(unfinished_path, file_name), os.path.join(backup_path, file_name))
 
         print(f"Backup completed at {backup_path}")
 

@@ -72,7 +72,7 @@ collections only.
 | Name | What |
 | ---- | ---- |
 | `backup_folder` | The folder, with `~` expanded |
-| `save_collections_backup` | Write each collection to `<backup_folder>/db_backup/<YYYY-MM-DD HHMMSS>/<collection>.json` |
+| `save_collections_backup` | Write each collection to `<backup_folder>/db_backup/<YYYY-MM-DD HHMMSS>/<collection>.json`; the folder appears only when every collection is in |
 | `BACKUPS_FOLDER`, `BACKUP_NAME_FORMAT` | The subfolder that holds the backups and the date format of their names |
 | `ensure_backup` | Back up when the latest backup is older than `max_days` (7) |
 

@@ -14,10 +14,11 @@ class BackupOnConstruction(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
-        document = mock.MagicMock(id='u1')
-        document.to_dict.return_value = {'name': 'Ada'}
+        self.document = mock.MagicMock(id='u1')
+        self.document.to_dict.return_value = {'name': 'Ada'}
         _, client_class = patched_google(self)
-        client_class.return_value.collection.return_value.stream.return_value = [document]
+        self.stream = client_class.return_value.collection.return_value.stream
+        self.stream.return_value = [self.document]
 
     def backups(self) -> list:
         """The backups on disk after building a FirestoreDB on the folder."""
@@ -43,6 +44,26 @@ class BackupOnConstruction(unittest.TestCase):
         self.past_backup(days=8)
 
         self.assertEqual(len(self.backups()), 2)
+
+    def test_a_backup_that_stops_halfway_does_not_count(self):
+        self.stream.side_effect = ConnectionError('lost')
+
+        with self.assertRaises(ConnectionError):
+            self.backups()
+        self.assertEqual(list((self.folder / 'db_backup').iterdir()), [])
+
+        self.stream.side_effect = None
+        (backup,) = self.backups()
+        self.assertEqual([path.name for path in backup.iterdir()], ['users.json'])
+
+    def test_two_backups_in_the_same_second_end_in_one_folder(self):
+        with mock.patch('firestore_wrapper.backup_manager.datetime', wraps=datetime) as clock:
+            clock.now.return_value = datetime(2026, 12, 23, 10, 30)
+            db = FirestoreDB(credentials_path='key.json', collections=['users'], backup_folder=str(self.folder))
+            db.save_collections_backup()
+
+        (backup,) = (self.folder / 'db_backup').iterdir()
+        self.assertEqual([path.name for path in backup.iterdir()], ['users.json'])
 
 
 if __name__ == '__main__':
