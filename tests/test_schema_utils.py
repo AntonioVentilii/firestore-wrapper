@@ -2,7 +2,12 @@ import unittest
 
 from schema import And, Optional, Schema
 
-from firestore_wrapper.schema_utils import extract_data_type, get_data_type_str, get_schema_keys
+from firestore_wrapper.schema_utils import (
+    data_type_to_input_type,
+    extract_data_type,
+    get_data_type_str,
+    get_schema_keys,
+)
 
 
 class SchemaKeys(unittest.TestCase):
@@ -23,9 +28,14 @@ class SchemaKeys(unittest.TestCase):
     def test_the_type_inside_an_and_is_the_data_type(self):
         self.assertIs(extract_data_type(And(int, lambda n: n > 0)), int)
 
+    def test_a_yes_or_no_key_is_a_checkbox(self):
+        self.assertEqual((get_data_type_str(bool), data_type_to_input_type(bool)), ('bool', 'checkbox'))
+
     def test_an_unknown_type_raises(self):
-        with self.assertRaises(ValueError):
-            get_data_type_str(dict)
+        for unknown in (dict, {'nested': str}):
+            for describe in (get_data_type_str, data_type_to_input_type):
+                with self.subTest(unknown=unknown, describe=describe.__name__), self.assertRaises(ValueError):
+                    describe(unknown)
 
 
 if __name__ == '__main__':
