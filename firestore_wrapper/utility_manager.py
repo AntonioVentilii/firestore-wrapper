@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from google.cloud import firestore
+from google.cloud.firestore_v1.field_path import FieldPath
 
 from .firestore_base import FirestoreBase
 
@@ -33,7 +34,8 @@ class UtilityManager(FirestoreBase):
     def change_field_name_for_all_documents(self, collection_name: str, old_field_name: str, new_field_name: str,
                                             remove_old_field: bool = True):  # noqa: FBT001, FBT002
         """
-        Renames a field for all documents in a specified collection.
+        Renames a field for all documents in a specified collection. The names are of top-level fields, dots included.
+        A field that already has the new name is overwritten; documents without the old one are skipped.
 
         :param collection_name: The name of the collection.
         :param old_field_name: The current name of the field.
@@ -45,13 +47,15 @@ class UtilityManager(FirestoreBase):
             data = doc.to_dict() or {}
             if old_field_name not in data:
                 continue
-            removal = {old_field_name: firestore.DELETE_FIELD} if remove_old_field else {}
+            removal = {_field_key(old_field_name): firestore.DELETE_FIELD} if remove_old_field else {}
             # The new name comes last, so renaming a field to its own name keeps it.
-            doc.reference.update({**removal, new_field_name: data[old_field_name]})
+            doc.reference.update({**removal, _field_key(new_field_name): data[old_field_name]})
 
     def parse_field_from_string_to_float_for_all_documents(self, collection_name: str, field_name: str):
         """
-        Parses a specified field from string to float for all documents in a collection.
+        Parses a specified field from string to float for all documents in a collection. Documents without the field, or
+        where it is a float already, are skipped. A value float() cannot read raises, and the documents before it stay
+        converted: fix it and run again.
 
         :param collection_name: The name of the collection.
         :param field_name: The name of the field to parse.
@@ -59,6 +63,11 @@ class UtilityManager(FirestoreBase):
         docs = self.db.collection(collection_name).stream()
         for doc in docs:
             data = doc.to_dict() or {}
-            if field_name not in data:
+            if field_name not in data or isinstance(data[field_name], float):
                 continue
-            doc.reference.update({field_name: float(data[field_name])})
+            doc.reference.update({_field_key(field_name): float(data[field_name])})
+
+
+def _field_key(field_name: str) -> str:
+    # update() reads a plain key as a path, so an unquoted 'a.b' would be the field b inside a.
+    return FieldPath(field_name).to_api_repr()
