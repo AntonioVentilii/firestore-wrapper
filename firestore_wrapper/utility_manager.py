@@ -47,9 +47,11 @@ class UtilityManager(FirestoreBase):
             data = doc.to_dict() or {}
             if old_field_name not in data:
                 continue
-            removal = {_field_key(old_field_name): firestore.DELETE_FIELD} if remove_old_field else {}
-            # The new name comes last, so renaming a field to its own name keeps it.
-            doc.reference.update({**removal, _field_key(new_field_name): data[old_field_name]})
+            value = data[old_field_name]
+            if remove_old_field:
+                doc.reference.update(_renamed(old_field_name, new_field_name, value))
+            else:
+                doc.reference.update({_field_key(new_field_name): value})
 
     def parse_field_from_string_to_float_for_all_documents(self, collection_name: str, field_name: str):
         """
@@ -71,3 +73,8 @@ class UtilityManager(FirestoreBase):
 def _field_key(field_name: str) -> str:
     # update() reads a plain key as a path, so an unquoted 'a.b' would be the field b inside a.
     return FieldPath(field_name).to_api_repr()
+
+
+def _renamed(old_field_name: str, new_field_name: str, value: object) -> dict:
+    # The new name comes last, so renaming a field to its own name keeps it.
+    return {_field_key(old_field_name): firestore.DELETE_FIELD, _field_key(new_field_name): value}
