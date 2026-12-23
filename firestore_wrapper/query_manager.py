@@ -33,9 +33,8 @@ class QueryManager(FirestoreBase):
 
         :return: An iterator of DocumentSnapshot objects for documents matching the criteria.
         """
-        parent = parent_ref or self.db
         field_filter = FieldFilter(field_name, operator, field_value)
-        return parent.collection(collection_name).where(filter=field_filter).stream()
+        return self._collection_ref(collection_name, parent_ref).where(filter=field_filter).stream()
 
     def get_collection_data_by_field(self, collection_name: str, field_name: str, field_value: str,
                                      operator: str = '==', parent_ref: DocumentReference = None) -> list[dict]:

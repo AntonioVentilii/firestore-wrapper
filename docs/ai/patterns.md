@@ -2,13 +2,14 @@
 
 ## The ones to follow
 
-- **Start from `parent_ref or self.db`.** A collection, document or query method takes
+- **The parent is resolved in one place.** A collection, document or query method takes
   `parent_ref: DocumentReference = None`, last in the signature (in `get_document_data` it comes before
-  `with_subcollections`, which was added later), and begins with
-  `parent = parent_ref or self.db`, then goes through `parent.collection(name)`
-  ([`collection_manager.py:51`](../../firestore_wrapper/collection_manager.py)). The same call then
-  works on a top-level collection or on a subcollection of a document. `add_documents_batch` and
-  `get_document_data` still assign to `parent_ref` itself: do not copy that.
+  `with_subcollections`, which was added later), and reaches a collection with
+  `self._collection_ref(collection_name, parent_ref)`
+  ([`firestore_base.py:20`](../../firestore_wrapper/firestore_base.py)) and a document with
+  `self.create_doc_ref(...)` ([`document_manager.py:24`](../../firestore_wrapper/document_manager.py)). The
+  same call then works on a top-level collection or on a subcollection of a document. Where a method
+  still assigns `parent_ref or self.db` itself, use these two instead when you change it.
 - **Keyword arguments through the mixin chain.** Every `__init__` passes its parameters on by name
   with `super().__init__(...)` ([`core.py:24`](../../firestore_wrapper/core.py),
   [`structure.md`](./structure.md#the-mixin-chain)).
