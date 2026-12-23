@@ -5,7 +5,7 @@ set -euo pipefail
 
 # -I skips binary files; the empty pattern lists every text file that is not empty.
 found=$(git grep -zlI -e '' | xargs -0 perl -CSD -ne '
-  print "$ARGV:$.: $_" if /\x{2014}|\s\x{2013}\s/;
+  print "$ARGV:$.: $_" if /\x{2014}|(^|\s)\x{2013}\s/;
   close ARGV if eof;
 ')
 if [ -n "$found" ]; then
