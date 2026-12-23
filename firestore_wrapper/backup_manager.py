@@ -48,17 +48,17 @@ class BackupManager(CollectionManager):
         base_folder = self.backup_folder
         collection_names = collections or self.collections_to_backup or self.get_collection_names()
 
-        backup_time = datetime.now().strftime("%Y-%m-%d %H%M%S")
+        backup_time = datetime.now().strftime('%Y-%m-%d %H%M%S')
         backup_path = os.path.join(base_folder, 'db_backup', backup_time)
         os.makedirs(backup_path, exist_ok=True)
 
         for collection_name in collection_names:
             collection_data = self.get_collection_data_as_dict(collection_name)
-            file_path = os.path.join(backup_path, f"{collection_name}.json")
+            file_path = os.path.join(backup_path, f'{collection_name}.json')
             with open(file_path, 'w', encoding='utf-8') as f:
                 json.dump(collection_data, f, ensure_ascii=False, indent=4)
 
-        print(f"Backup completed at {backup_path}")
+        print(f'Backup completed at {backup_path}')
 
     def ensure_backup(self, max_days: int = 7):
         """
@@ -81,7 +81,7 @@ class BackupManager(CollectionManager):
         backup_dates = []
         for dir_name in backup_dirs:
             try:
-                backup_date = datetime.strptime(dir_name, "%Y-%m-%d %H%M%S")
+                backup_date = datetime.strptime(dir_name, '%Y-%m-%d %H%M%S')
                 backup_dates.append(backup_date)
             except ValueError:
                 continue
@@ -91,7 +91,7 @@ class BackupManager(CollectionManager):
             if datetime.now() - latest_backup_date > timedelta(days=max_days):
                 self.save_collections_backup()
             else:
-                print("A recent DB backup already exists. No new backup needed.")
-                print(f"Latest DB backup: {latest_backup_date}")
+                print('A recent DB backup already exists. No new backup needed.')
+                print(f'Latest DB backup: {latest_backup_date}')
         else:
             self.save_collections_backup()

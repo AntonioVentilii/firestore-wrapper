@@ -101,8 +101,7 @@ class CollectionManager(FirestoreBase):
         collection = parent_ref.collection(collection_name).stream()  # type: ignore[union-attr]
         if with_id:
             return [{'id': doc.id, **doc.to_dict()} for doc in collection]
-        else:
-            return [doc.to_dict() for doc in collection]
+        return [doc.to_dict() for doc in collection]
 
     def get_collection_data_as_dict(self, collection_name: str, parent_ref: DocumentReference = None) -> dict:
         """
@@ -115,5 +114,4 @@ class CollectionManager(FirestoreBase):
         """
         parent_ref = parent_ref or self.db  # type: ignore[assignment]
         collection = parent_ref.collection(collection_name).stream()  # type: ignore[union-attr]
-        ret = {doc.id: doc.to_dict() for doc in collection}
-        return ret
+        return {doc.id: doc.to_dict() for doc in collection}

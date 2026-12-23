@@ -103,9 +103,9 @@ class DocumentManager(CollectionManager):
             try:
                 batch.commit()
                 if verbose:
-                    print(f"Batch {chunk_index + 1} write successful.")
+                    print(f'Batch {chunk_index + 1} write successful.')
             except Exception as e:
-                print(f"Batch {chunk_index + 1} write failed: {e}")
+                print(f'Batch {chunk_index + 1} write failed: {e}')
 
     def add_data(self, collection_name: str, data: dict, parent_ref: DocumentReference = None):
         parent_ref = parent_ref or self.db  # type: ignore[assignment]
@@ -140,11 +140,11 @@ class DocumentManager(CollectionManager):
         if create_if_missing:
             return self.add_document(collection_name, data, document_name, validator=validator, merge_if_existing=True,
                                      parent_ref=parent_ref)
-        else:
-            if validator:
-                validator(data)
-            parent_ref = parent_ref or self.db  # type: ignore[assignment]
-            parent_ref.collection(collection_name).document(document_name).update(data)  # type: ignore[union-attr]
+        if validator:
+            validator(data)
+        parent_ref = parent_ref or self.db  # type: ignore[assignment]
+        parent_ref.collection(collection_name).document(document_name).update(data)  # type: ignore[union-attr]
+        return None
 
     def delete_document(self, collection_name: str, document_name: str, parent_ref: DocumentReference = None):
         """

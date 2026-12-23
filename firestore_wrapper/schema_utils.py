@@ -7,16 +7,15 @@ INPUT_TYPES = {str: 'text', int: 'number', float: 'number', bool: 'checkbox'}
 def validate_data(data: dict, data_schema: Schema):
     try:
         data_schema.validate(data)
-        print("Data is valid.")
+        print('Data is valid.')
     except SchemaError as e:
-        print("Data is invalid:", str(e))
+        print('Data is invalid:', str(e))
 
 
 def extract_data_type(data_type) -> type:
     if isinstance(data_type, And):
         return data_type.args[0]  # type: ignore[return-value]
-    else:
-        return data_type
+    return data_type
 
 
 def get_data_type_str(data_type) -> str:
@@ -49,8 +48,7 @@ class KeyInfo:
     def key(self):
         if isinstance(self._key, Optional):
             return self._key.schema
-        else:
-            return self._key
+        return self._key
 
     @property
     def value(self):
@@ -76,8 +74,7 @@ class KeyInfo:
     def input_type(self):
         if self.key == 'email':
             return 'email'
-        else:
-            return data_type_to_input_type(self.data_type)
+        return data_type_to_input_type(self.data_type)
 
     def __str__(self):
         desc = {
@@ -87,12 +84,9 @@ class KeyInfo:
             'Data Type Str': self.data_type_str,
             'Input Type': self.input_type,
         }
-        text = ', '.join([f'{k}: {v}' for k, v in desc.items()])
+        text = ', '.join(f'{k}: {v}' for k, v in desc.items())
         return f'KeyInfo({text})'
 
 
 def get_schema_keys(schema: Schema) -> list[KeyInfo]:
-    keys_info = []
-    for key, value in schema.schema.items():
-        keys_info.append(KeyInfo(key, value))
-    return keys_info
+    return [KeyInfo(key, value) for key, value in schema.schema.items()]
