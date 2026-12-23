@@ -62,7 +62,7 @@ class DocumentManager(CollectionManager):
         # Without a name Firestore makes up a unique id.
         doc_ref = self.create_doc_ref(collection_name, document_name or None, parent_ref=parent_ref)
         doc_ref.set(data, merge=merge_if_existing)
-        return doc_ref.id
+        return document_name or doc_ref.id
 
     def add_documents_batch(self, collection_name: str, data_list: list[dict], document_names: list[str] = None,  # noqa: PLR0913
                             validator: Validator = None, overwrite: bool = False, verbose: bool = False,  # noqa: FBT001, FBT002
