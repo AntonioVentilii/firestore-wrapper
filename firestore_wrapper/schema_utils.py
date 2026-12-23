@@ -2,6 +2,12 @@ from schema import And, Optional, Schema, SchemaError
 
 
 def validate_data(data: dict, data_schema: Schema):
+    """
+    Validates data against a schema and prints the result.
+
+    :param data: The data as a dictionary.
+    :param data_schema: The schema.
+    """
     try:
         data_schema.validate(data)
         print("Data is valid.")
@@ -10,6 +16,13 @@ def validate_data(data: dict, data_schema: Schema):
 
 
 def extract_data_type(data_type) -> type:
+    """
+    Gives the type a schema asks for, inside And too.
+
+    :param data_type: The value of a schema key.
+
+    :return: The type.
+    """
     if isinstance(data_type, And):
         return data_type.args[0]  # type: ignore[return-value]
     else:
@@ -17,6 +30,13 @@ def extract_data_type(data_type) -> type:
 
 
 def get_data_type_str(data_type) -> str:
+    """
+    Names a data type. An unknown one raises ValueError.
+
+    :param data_type: str, int, float, bool or a list of one of them.
+
+    :return: The name, such as 'int' or 'list[str]'.
+    """
     if data_type is str:
         return 'str'
     elif data_type is int:
@@ -32,6 +52,13 @@ def get_data_type_str(data_type) -> str:
 
 
 def data_type_to_input_type(data_type) -> str:
+    """
+    Gives the HTML input type for a data type. An unknown one raises ValueError.
+
+    :param data_type: str, int, float, bool or a list of one of them.
+
+    :return: The input type, such as 'number' or 'list_text'.
+    """
     if data_type is str:
         return 'text'
     elif data_type is int:
@@ -47,6 +74,9 @@ def data_type_to_input_type(data_type) -> str:
 
 
 class KeyInfo:
+    """
+    A key of a schema: its name, whether it is required, its data type and the HTML input that fits it.
+    """
 
     def __init__(self, key: str, value):
         self._key = key
@@ -99,6 +129,13 @@ class KeyInfo:
 
 
 def get_schema_keys(schema: Schema) -> list[KeyInfo]:
+    """
+    Describes the keys of a schema.
+
+    :param schema: The schema, of a dictionary.
+
+    :return: A KeyInfo for each key.
+    """
     keys_info = []
     for key, value in schema.schema.items():
         keys_info.append(KeyInfo(key, value))

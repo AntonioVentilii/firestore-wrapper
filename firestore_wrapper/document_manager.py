@@ -135,7 +135,9 @@ class DocumentManager(CollectionManager):
     def update_document(self, collection_name: str, document_name: str, data: dict, validator: Validator = None,  # noqa: PLR0913
                         create_if_missing: bool = False, parent_ref: DocumentReference = None):  # noqa: FBT001, FBT002
         """
-        Updates a document in a specified collection. Optionally creates the document if it does not exist.
+        Updates a document in a specified collection. A field given is replaced whole, and a dotted name reaches a
+        nested field. With create_if_missing the data is merged instead: a map is merged key by key, and a dot is part
+        of the name.
 
         :param collection_name: The name of the collection.
         :param document_name: The name of the document to update.
@@ -187,7 +189,8 @@ class DocumentManager(CollectionManager):
         :param document_name: The name of the document.
         :param with_id: If True, includes the document's ID in the returned dictionary.
         :param parent_ref: Optional parent document reference.
-        :param with_subcollections: If True, includes data for all subcollections.
+        :param with_subcollections: If True, includes data for all subcollections, each under its name: a field with the
+            same name gives way.
 
         :return: A dictionary containing the document's data.
         """

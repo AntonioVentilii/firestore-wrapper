@@ -16,7 +16,7 @@ class BackupManager(CollectionManager):
 
         :param credentials_path: Path to the Google Cloud service account credentials JSON file.
         :param database: Optional ID of the Firestore database to use instead of the default one.
-        :param collections: Optional list of collection names to initialize.
+        :param collections: Optional list of collection names. When given, the backups hold only these.
         :param backup_folder: Optional path to a folder where backups will be stored.
         """
         super().__init__(credentials_path=credentials_path, database=database, collections=collections)
@@ -40,7 +40,8 @@ class BackupManager(CollectionManager):
         Saves a backup of specified collections or all collections if none are specified. The backup is saved in the
         backup folder specified during the initialization of the FirestoreDB instance.
 
-        :param collections: Optional list of collection names to back up. If None, back up all collections.
+        :param collections: Optional list of collection names to back up. If None, the ones given to the constructor, or
+            every collection of the database.
         """
         if not self.backup_folder:
             print('Property backup_folder must be provided to save backup. Nothing will be done.')
