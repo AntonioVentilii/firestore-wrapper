@@ -37,8 +37,8 @@ class BackupManager(CollectionManager):
 
     def save_collections_backup(self, collections: list[str] = None):
         """
-        Saves a backup of specified collections or all collections if none are specified. The backup is saved in the
-        backup folder specified during the initialization of the FirestoreDB instance.
+        Saves a backup in the backup folder, one JSON file per collection. Without a backup folder it does nothing but
+        say so.
 
         :param collections: Optional list of collection names to back up. If None or empty, the ones given to the
             constructor, or every collection of the database.
