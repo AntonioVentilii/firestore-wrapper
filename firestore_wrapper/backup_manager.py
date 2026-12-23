@@ -73,8 +73,8 @@ class BackupManager(CollectionManager):
 
         latest_backup = self._latest_backup(os.path.join(self.backup_folder, BACKUPS_FOLDER))
         if latest_backup and datetime.now() - latest_backup <= timedelta(days=max_days):
-            print("A recent DB backup already exists. No new backup needed.")
-            print(f"Latest DB backup: {latest_backup}")
+            print('A recent DB backup already exists. No new backup needed.')
+            print(f'Latest DB backup: {latest_backup}')
             return
         self.save_collections_backup()
 
