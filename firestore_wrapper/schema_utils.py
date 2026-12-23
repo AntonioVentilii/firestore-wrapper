@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from schema import And, Optional, Schema, SchemaError
 
 # The types a schema key can have, each with its HTML input type.
@@ -12,25 +14,25 @@ def validate_data(data: dict, data_schema: Schema):
         print("Data is invalid:", str(e))
 
 
-def extract_data_type(data_type) -> type:
-    if isinstance(data_type, And):
-        return data_type.args[0]  # type: ignore[return-value]
-    else:
-        return data_type
+def extract_data_type(data_type):
+    while isinstance(data_type, And):
+        data_type = data_type.args[0]
+    return data_type
 
 
 def get_data_type_str(data_type) -> str:
-    data_type = extract_data_type(data_type)
-    if isinstance(data_type, list) and data_type:
-        return f'list[{get_data_type_str(data_type[0])}]'
-    return _known_type(data_type).__name__
+    return _describe(data_type, 'list[{}]', {known: known.__name__ for known in INPUT_TYPES})
 
 
 def data_type_to_input_type(data_type) -> str:
+    return _describe(data_type, 'list_{}', INPUT_TYPES)
+
+
+def _describe(data_type, list_form: str, names: dict[type, str]) -> str:
     data_type = extract_data_type(data_type)
     if isinstance(data_type, list) and data_type:
-        return f'list_{data_type_to_input_type(data_type[0])}'
-    return INPUT_TYPES[_known_type(data_type)]
+        return list_form.format(_describe(data_type[0], list_form, names))
+    return names[_known_type(data_type)]
 
 
 def _known_type(data_type) -> type:
@@ -73,14 +75,14 @@ class KeyInfo:
 
     @property
     def data_type_str(self):
-        return get_data_type_str(self.data_type)
+        return get_data_type_str(self.value)
 
     @property
     def input_type(self):
         if self.key == 'email':
             return 'email'
         else:
-            return data_type_to_input_type(self.data_type)
+            return data_type_to_input_type(self.value)
 
     def __str__(self):
         desc = {
