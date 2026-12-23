@@ -70,9 +70,24 @@ jobs:
       - name: Unit tests
         run: python -m unittest discover -s tests -t .
 
+  unit-tests-oldest-firestore:
+    # The tests on the google-cloud-firestore setup.py asks for at least: its lower bound stays true.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install the library with its oldest google-cloud-firestore
+        run: pip install -e . "$(sed -nE "s/.*'(google-cloud-firestore)>=([0-9.]+)'.*/\1==\2/p" setup.py)"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t .
+
   # The one check main requires: it passes only when every job above passed, so a new job only needs adding here.
   checks-pass:
-    needs: [lint, types, size, unit-tests]
+    needs: [lint, types, size, unit-tests, unit-tests-oldest-firestore]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
