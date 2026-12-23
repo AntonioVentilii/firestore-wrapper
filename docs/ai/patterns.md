@@ -37,7 +37,7 @@ Found in the code today. Do not copy them; a pull request that removes one remov
    [`backup_manager.py:46`](../../firestore_wrapper/backup_manager.py),
    [`document_manager.py:101`](../../firestore_wrapper/document_manager.py),
    [`schema_utils.py:7`](../../firestore_wrapper/schema_utils.py).
-2. **Errors swallowed.** A failed batch commit is printed and the next batch runs
+2. **Errors swallowed.** A failed batch commit is printed by `_commit` and the next batch runs
    ([`document_manager.py:107`](../../firestore_wrapper/document_manager.py)); `validate_data` prints
    a `SchemaError` and returns `None` whether the data is valid or not
    ([`schema_utils.py:8`](../../firestore_wrapper/schema_utils.py)). Rule 6 of the standard.
