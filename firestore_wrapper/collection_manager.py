@@ -26,8 +26,8 @@ class CollectionManager(FirestoreBase):
         :param collection_name: The name of the collection to add.
         :param parent_ref: Optional parent collection reference.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        parent_ref.collection(collection_name)  # type: ignore[union-attr]
+        parent = parent_ref or self.db
+        parent.collection(collection_name)
 
     def init_collections(self, collections: list[str], parent_ref: DocumentReference = None):
         """
@@ -48,8 +48,8 @@ class CollectionManager(FirestoreBase):
 
         :return: A list of DocumentSnapshot objects for each document in the collection.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        return parent_ref.collection(collection_name).get()  # type: ignore[union-attr]
+        parent = parent_ref or self.db
+        return parent.collection(collection_name).get()
 
     def delete_collection(self, collection_name: str, parent_ref: DocumentReference = None):
         """
@@ -58,8 +58,8 @@ class CollectionManager(FirestoreBase):
         :param collection_name: The name of the collection to delete.
         :param parent_ref: Optional parent collection reference.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        docs = parent_ref.collection(collection_name).stream()  # type: ignore[union-attr]
+        parent = parent_ref or self.db
+        docs = parent.collection(collection_name).stream()
         for doc in docs:
             doc.reference.delete()
 
@@ -72,8 +72,8 @@ class CollectionManager(FirestoreBase):
 
         :return: The number of documents in the specified collection.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        return len(parent_ref.collection(collection_name).get())  # type: ignore[union-attr]
+        parent = parent_ref or self.db
+        return len(parent.collection(collection_name).get())
 
     def get_collection_names(self, parent_ref: DocumentReference = None) -> list[str]:
         """
@@ -83,8 +83,8 @@ class CollectionManager(FirestoreBase):
 
         :return: A list of collection names.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        return [collection.id for collection in parent_ref.collections()]  # type: ignore[union-attr]
+        parent = parent_ref or self.db
+        return [collection.id for collection in parent.collections()]
 
     def get_collection_data(self, collection_name: str, with_id: bool = False,  # noqa: FBT001, FBT002
                             parent_ref: DocumentReference = None) -> list[dict]:
@@ -97,12 +97,12 @@ class CollectionManager(FirestoreBase):
 
         :return: A list of dictionaries, each containing data for a document in the collection.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        collection = parent_ref.collection(collection_name).stream()  # type: ignore[union-attr]
+        parent = parent_ref or self.db
+        collection = parent.collection(collection_name).stream()
         if with_id:
-            return [{'id': doc.id, **doc.to_dict()} for doc in collection]
+            return [{'id': doc.id, **(doc.to_dict() or {})} for doc in collection]
         else:
-            return [doc.to_dict() for doc in collection]
+            return [doc.to_dict() or {} for doc in collection]
 
     def get_collection_data_as_dict(self, collection_name: str, parent_ref: DocumentReference = None) -> dict:
         """
@@ -113,7 +113,7 @@ class CollectionManager(FirestoreBase):
 
         :return: A dictionary with document IDs as keys and document data dictionaries as values.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        collection = parent_ref.collection(collection_name).stream()  # type: ignore[union-attr]
+        parent = parent_ref or self.db
+        collection = parent.collection(collection_name).stream()
         ret = {doc.id: doc.to_dict() for doc in collection}
         return ret

@@ -5,7 +5,7 @@
 - **Start from `parent_ref or self.db`.** A collection, document or query method takes
   `parent_ref: DocumentReference = None`, last in the signature (in `get_document_data` it comes before
   `with_subcollections`, which was added later), and begins with
-  `parent_ref = parent_ref or self.db`, then goes through `parent_ref.collection(name)`
+  `parent = parent_ref or self.db`, then goes through `parent.collection(name)`
   ([`collection_manager.py:51`](../../firestore_wrapper/collection_manager.py)). The same call then
   works on a top-level collection or on a subcollection of a document.
 - **Keyword arguments through the mixin chain.** Every `__init__` passes its parameters on by name
