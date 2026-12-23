@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Callable, Sequence
 
-from google.cloud.firestore_v1 import DocumentReference, DocumentSnapshot
+from google.cloud.firestore_v1 import DocumentReference, DocumentSnapshot, WriteBatch
 
 from .collection_manager import CollectionManager
 
@@ -100,12 +100,7 @@ class DocumentManager(CollectionManager):
                 elif verbose:
                     print(f"Document with name '{document_name}' already exists. Skipping...")
 
-            try:
-                batch.commit()
-                if verbose:
-                    print(f"Batch {batch_number} write successful.")
-            except Exception as e:
-                print(f"Batch {batch_number} write failed: {e}")
+            _commit(batch, batch_number, verbose=verbose)
 
     def add_data(self, collection_name: str, data: dict, parent_ref: DocumentReference = None):
         parent_ref = parent_ref or self.db  # type: ignore[assignment]
@@ -199,3 +194,12 @@ class DocumentManager(CollectionManager):
                                                                          with_subcollections=with_subcollections)
                 data[subcollection.id] = sub_data
         return data
+
+
+def _commit(batch: WriteBatch, batch_number: int, *, verbose: bool) -> None:
+    try:
+        batch.commit()
+        if verbose:
+            print(f'Batch {batch_number} write successful.')
+    except Exception as e:
+        print(f'Batch {batch_number} write failed: {e}')
