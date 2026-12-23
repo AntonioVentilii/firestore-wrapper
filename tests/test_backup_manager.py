@@ -1,9 +1,12 @@
 import json
 import tempfile
 import unittest
-from datetime import datetime, timedelta
+from collections import UserList
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
+
+from google.cloud.firestore_v1 import DocumentReference, GeoPoint
 
 from firestore_wrapper import FirestoreDB
 from tests.support import patched_google
@@ -14,10 +17,10 @@ class BackupOnConstruction(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
-        document = mock.MagicMock(id='u1')
-        document.to_dict.return_value = {'name': 'Ada'}
+        self.document = mock.MagicMock(id='u1')
+        self.document.to_dict.return_value = {'name': 'Ada'}
         _, client_class = patched_google(self)
-        client_class.return_value.collection.return_value.stream.return_value = [document]
+        client_class.return_value.collection.return_value.stream.return_value = [self.document]
 
     def backups(self) -> list:
         """The backups on disk after building a FirestoreDB on the folder."""
@@ -43,6 +46,36 @@ class BackupOnConstruction(unittest.TestCase):
         self.past_backup(days=8)
 
         self.assertEqual(len(self.backups()), 2)
+
+    def test_every_firestore_value_is_saved(self):
+        self.document.to_dict.return_value = {
+            'at': datetime(2026, 12, 23, 10, 30, tzinfo=timezone.utc),
+            'owner': DocumentReference('users', 'u2', client=mock.MagicMock()),
+            'place': GeoPoint(43.7, 11.2),
+            'photo': b'\x00\xff',
+            'embedding': UserList([0.5, 1.0]),
+            'nested': [{'at': datetime(2026, 1, 1)}],
+        }
+
+        (backup,) = self.backups()
+
+        self.assertEqual(
+            json.loads((backup / 'users.json').read_text(encoding='utf-8'))['u1'],
+            {
+                'at': '2026-12-23T10:30:00+00:00',
+                'owner': 'users/u2',
+                'place': {'latitude': 43.7, 'longitude': 11.2},
+                'photo': 'AP8=',
+                'embedding': [0.5, 1.0],
+                'nested': [{'at': '2026-01-01T00:00:00'}],
+            },
+        )
+
+    def test_a_value_with_no_json_form_raises(self):
+        self.document.to_dict.return_value = {'odd': object()}
+
+        with self.assertRaises(TypeError):
+            self.backups()
 
 
 if __name__ == '__main__':
