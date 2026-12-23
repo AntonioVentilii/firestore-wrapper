@@ -41,7 +41,7 @@ python -m venv .venv && . .venv/bin/activate
 pip install -e . -r requirements-dev.txt           # the library, its dependencies and the gate's tools
 python -m unittest discover -s tests -t .          # the tests, on a mocked client
 ruff check . && mypy                               # lint and types
-python setup.py sdist bdist_wheel                  # what the publish workflow builds (pip install setuptools wheel)
+pip install setuptools wheel && python setup.py sdist bdist_wheel      # what the publish workflow builds
 ```
 
 The full list to run before a pull request is in [`pr-and-ci.md`](./docs/ai/pr-and-ci.md). Nothing here
