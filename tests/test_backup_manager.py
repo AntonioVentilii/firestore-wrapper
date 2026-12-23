@@ -59,8 +59,11 @@ class BackupOnConstruction(unittest.TestCase):
 
     def test_a_backup_that_cannot_be_moved_in_place_does_not_count(self):
         moving = mock.patch('firestore_wrapper.backup_manager.os.rename', side_effect=OSError('disk'))
-        with moving, self.assertRaises(OSError):
+        with moving as rename, self.assertRaises(OSError):
             self.backups()
+
+        # Only within one disk is a rename a single step.
+        self.assertTrue(rename.call_args[0][0].startswith(str(self.folder / 'db_backup')))
 
         self.assertEqual(list((self.folder / 'db_backup').iterdir()), [])
 
