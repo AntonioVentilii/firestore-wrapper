@@ -4,6 +4,8 @@ from unittest import mock
 
 from tests.support import commits, recorded_database
 
+# One more than fits in a batch: whatever is wrong with it shows after the first batch is ready.
+LAST = {'n': 500}
 STORED = {'users/u1': {'n': 0}, 'others/u2': {'n': 0}, 'users/u1/items/i1': {'n': 0}}
 
 
@@ -50,7 +52,7 @@ class AddDocumentsBatch(unittest.TestCase):
         self.assertRegex(one, '^users/[A-Za-z0-9]{20}$')
 
     def test_whatever_is_wrong_raises_before_any_write(self):
-        good = [{'n': n} for n in range(501)]
+        good = [*({'n': n} for n in range(500)), LAST]
         names = [f'n{n}' for n in range(501)]
         cases = {
             'the validator refuses the last': (good, names, {'validator': refuse_the_last}, ValueError),
@@ -78,7 +80,7 @@ class AddDocumentsBatch(unittest.TestCase):
 
 
 def refuse_the_last(data):
-    if data['n'] == 500:
+    if data == LAST:
         raise ValueError('refused')
 
 
