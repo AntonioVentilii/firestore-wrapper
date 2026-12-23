@@ -14,11 +14,12 @@ class BackupOnConstruction(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name)
-        document = mock.MagicMock(id='u1')
-        document.to_dict.return_value = {'name': 'Ada'}
+        self.document = mock.MagicMock(id='u1')
+        self.document.to_dict.return_value = {'name': 'Ada'}
         _, client_class = patched_google(self)
         self.client = client_class.return_value
-        self.client.collection.return_value.stream.return_value = [document]
+        self.stream = self.client.collection.return_value.stream
+        self.stream.return_value = [self.document]
 
     def backups(self) -> list:
         """The backups on disk after building a FirestoreDB on the folder."""
