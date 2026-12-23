@@ -35,20 +35,17 @@ Found in the code today. Do not copy them; a pull request that removes one remov
    library's caller cannot catch or silence them:
    [`backup_manager.py:46`](../../firestore_wrapper/backup_manager.py),
    [`document_manager.py:101`](../../firestore_wrapper/document_manager.py),
-   [`schema_utils.py:7`](../../firestore_wrapper/schema_utils.py).
+   [`schema_utils.py:9`](../../firestore_wrapper/schema_utils.py).
 2. **Errors swallowed.** A failed batch commit is printed and the next batch runs
    ([`document_manager.py:107`](../../firestore_wrapper/document_manager.py)); `validate_data` prints
    a `SchemaError` and returns `None` whether the data is valid or not
-   ([`schema_utils.py:8`](../../firestore_wrapper/schema_utils.py)). Rule 6 of the standard.
+   ([`schema_utils.py:10`](../../firestore_wrapper/schema_utils.py)). Rule 6 of the standard.
 3. **I/O in a constructor.** With a `backup_folder`, building a `FirestoreDB` looks for a recent backup
    and, when there is none, reads the collections and writes one
    ([`backup_manager.py:25`](../../firestore_wrapper/backup_manager.py)).
 4. **`change_field_name` copies instead of renaming.** It writes the new field but `update` leaves the
    old one in place ([`utility_manager.py:28`](../../firestore_wrapper/utility_manager.py));
    `change_field_name_for_all_documents` deletes it with `firestore.DELETE_FIELD`.
-5. **`schema_utils.py` has no `from __future__ import annotations`** but annotates
-   `-> list[KeyInfo]` ([`schema_utils.py:101`](../../firestore_wrapper/schema_utils.py)), so importing it
-   fails on Python 3.7 and 3.8, which `setup.py` promises.
 6. **`database` documented as a URL.** The docstrings and the README call it a database URL, but
    `firestore.Client(database=...)` takes the database ID
    ([`firestore_base.py:14`](../../firestore_wrapper/firestore_base.py)).
@@ -56,7 +53,7 @@ Found in the code today. Do not copy them; a pull request that removes one remov
    ([`document_manager.py:16`](../../firestore_wrapper/document_manager.py)), `BackupManager.__init__`
    the `FirestoreDB` ([`backup_manager.py:15`](../../firestore_wrapper/backup_manager.py)).
 8. **Type tables written as `if`/`elif` chains.** `get_data_type_str` and `data_type_to_input_type`
-   each map Python types by hand ([`schema_utils.py:19`](../../firestore_wrapper/schema_utils.py)):
+   each map Python types by hand ([`schema_utils.py:21`](../../firestore_wrapper/schema_utils.py)):
    one mapping per table (rules 5 and 16).
 9. **A return on one branch only.** `update_document` returns the document name when it creates the
    document and `None` otherwise ([`document_manager.py:140`](../../firestore_wrapper/document_manager.py)).
@@ -73,4 +70,4 @@ Found in the code today. Do not copy them; a pull request that removes one remov
 13. **Straight-code slips** (rule 16): a value held only to be returned
     ([`collection_manager.py:118`](../../firestore_wrapper/collection_manager.py)), `else` after a
     `return` ([`collection_manager.py:104`](../../firestore_wrapper/collection_manager.py),
-    [`schema_utils.py:15`](../../firestore_wrapper/schema_utils.py)).
+    [`schema_utils.py:17`](../../firestore_wrapper/schema_utils.py)).

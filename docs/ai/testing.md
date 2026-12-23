@@ -9,7 +9,7 @@
 python -m unittest discover -s tests -t .
 ```
 
-CI runs them on Python 3.9 and 3.14 ([`pr-and-ci.md`](./pr-and-ci.md#the-quality-gate)).
+CI runs them on Python 3.7 and 3.14 ([`pr-and-ci.md`](./pr-and-ci.md#the-quality-gate)).
 
 ## Writing one
 
