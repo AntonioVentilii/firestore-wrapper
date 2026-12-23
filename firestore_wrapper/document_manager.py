@@ -182,22 +182,20 @@ class DocumentManager(CollectionManager):
 
         :return: A dictionary containing the document's data, or None when the document does not exist.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        document = parent_ref.collection(collection_name).document(document_name).get()  # type: ignore[union-attr]
-        data = document.to_dict()
-        if data is None:
-            return None
-        if with_id:
-            data['id'] = document.id
-        if with_subcollections:
-            doc_ref = self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref)
-            subcollections = doc_ref.collections()
-            for subcollection in subcollections:
-                sub_document_names = self.get_document_names(subcollection.id, parent_ref=doc_ref)
-                sub_data = {}
-                for sub_document_name in sub_document_names:
-                    sub_data[sub_document_name] = self.get_document_data(subcollection.id, sub_document_name,
-                                                                         with_id=with_id, parent_ref=doc_ref,
-                                                                         with_subcollections=with_subcollections)
-                data[subcollection.id] = sub_data
-        return data
+        document = self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref).get()
+        return _snapshot_data(document, with_id=with_id, with_subcollections=with_subcollections)
+
+
+def _snapshot_data(document: DocumentSnapshot, *, with_id: bool, with_subcollections: bool) -> dict | None:
+    data = document.to_dict()
+    if data is None:
+        return None
+    if with_id:
+        data['id'] = document.id
+    if with_subcollections:
+        for subcollection in document.reference.collections():
+            data[subcollection.id] = {
+                sub_document.id: _snapshot_data(sub_document, with_id=with_id, with_subcollections=True)
+                for sub_document in subcollection.stream()
+            }
+    return data
