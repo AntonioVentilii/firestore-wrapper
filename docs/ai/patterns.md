@@ -6,8 +6,8 @@
   `parent_ref: DocumentReference = None`, last in the signature (in `get_document_data` it comes before
   `with_subcollections`, which was added later), and reaches a collection with
   `self._collection_ref(collection_name, parent_ref)`
-  ([`firestore_base.py:20`](../../firestore_wrapper/firestore_base.py)) and a document with
-  `self.create_doc_ref(...)` ([`document_manager.py:24`](../../firestore_wrapper/document_manager.py)). The
+  ([`firestore_base.py`](../../firestore_wrapper/firestore_base.py)) and a document with
+  `self.create_doc_ref(...)` ([`document_manager.py`](../../firestore_wrapper/document_manager.py)). The
   same call then works on a top-level collection or on a subcollection of a document. Where a method
   still assigns `parent_ref or self.db` itself, use these two instead when you change it.
 - **Keyword arguments through the mixin chain.** Every `__init__` passes its parameters on by name
@@ -53,7 +53,7 @@ Found in the code today. Do not copy them; a pull request that removes one remov
    fails on Python 3.7 and 3.8, which `setup.py` promises.
 6. **`database` documented as a URL.** The docstrings and the README call it a database URL, but
    `firestore.Client(database=...)` takes the database ID
-   ([`firestore_base.py:14`](../../firestore_wrapper/firestore_base.py)).
+   ([`firestore_base.py`](../../firestore_wrapper/firestore_base.py)).
 7. **Copy-pasted docstrings.** `DocumentManager.__init__` says it initializes the `CollectionManager`
    ([`document_manager.py:16`](../../firestore_wrapper/document_manager.py)), `BackupManager.__init__`
    the `FirestoreDB` ([`backup_manager.py:15`](../../firestore_wrapper/backup_manager.py)).
