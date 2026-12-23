@@ -7,7 +7,8 @@
   `with_subcollections`, which was added later), and begins with
   `parent = parent_ref or self.db`, then goes through `parent.collection(name)`
   ([`collection_manager.py:51`](../../firestore_wrapper/collection_manager.py)). The same call then
-  works on a top-level collection or on a subcollection of a document.
+  works on a top-level collection or on a subcollection of a document. `add_documents_batch` and
+  `get_document_data` still assign to `parent_ref` itself: do not copy that.
 - **Keyword arguments through the mixin chain.** Every `__init__` passes its parameters on by name
   with `super().__init__(...)` ([`core.py:24`](../../firestore_wrapper/core.py),
   [`structure.md`](./structure.md#the-mixin-chain)).
