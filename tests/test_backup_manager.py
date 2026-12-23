@@ -25,7 +25,8 @@ class BackupOnConstruction(unittest.TestCase):
         self.document = mock.MagicMock(id='u1')
         self.document.to_dict.return_value = {'name': 'Ada'}
         _, client_class = patched_google(self)
-        self.stream = client_class.return_value.collection.return_value.stream
+        self.client = client_class.return_value
+        self.stream = self.client.collection.return_value.stream
         self.stream.return_value = [self.document]
 
     def backups(self) -> list:
