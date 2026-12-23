@@ -62,8 +62,7 @@ class BackupManager(CollectionManager):
             for collection_name in collection_names:
                 with open(os.path.join(unfinished_path, f'{collection_name}.json'), 'w', encoding='utf-8') as f:
                     json.dump(self.get_collection_data_as_dict(collection_name), f, ensure_ascii=False, indent=4)
-            backup_path = _free_backup_path(backups_path)
-            os.rename(unfinished_path, backup_path)
+            backup_path = _publish(unfinished_path, backups_path)
 
         print(f"Backup completed at {backup_path}")
 
@@ -104,9 +103,16 @@ class BackupManager(CollectionManager):
             self.save_collections_backup()
 
 
-def _free_backup_path(backups_path: str) -> str:
-    # Two backups can end in the same second, and a name holds no more than the second.
+def _publish(unfinished_path: str, backups_path: str) -> str:
+    # The name holds no more than the second, and another backup, of another process too, can end in the same one.
     moment = datetime.now()
-    while os.path.exists(os.path.join(backups_path, moment.strftime(BACKUP_NAME_FORMAT))):
-        moment += timedelta(seconds=1)
-    return os.path.join(backups_path, moment.strftime(BACKUP_NAME_FORMAT))
+    while True:
+        backup_path = os.path.join(backups_path, moment.strftime(BACKUP_NAME_FORMAT))
+        try:
+            os.rename(unfinished_path, backup_path)
+        except OSError:
+            if not os.path.isdir(backup_path):
+                raise
+            moment += timedelta(seconds=1)
+        else:
+            return backup_path
