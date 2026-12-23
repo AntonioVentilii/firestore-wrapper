@@ -10,6 +10,11 @@ from firestore_wrapper.schema_utils import (
 )
 
 
+class EqualToAnything:
+    def __eq__(self, other):
+        return True
+
+
 class SchemaKeys(unittest.TestCase):
     def test_each_key_says_its_type_whether_it_is_required_and_its_input(self):
         keys = get_schema_keys(Schema({'email': str, Optional('age'): int, 'price': float, 'tags': [str]}))
@@ -32,7 +37,7 @@ class SchemaKeys(unittest.TestCase):
         self.assertEqual((get_data_type_str(bool), data_type_to_input_type(bool)), ('bool', 'checkbox'))
 
     def test_an_unknown_type_raises(self):
-        for unknown in (dict, {'nested': str}):
+        for unknown in (dict, {'nested': str}, EqualToAnything()):
             for describe in (get_data_type_str, data_type_to_input_type):
                 with self.subTest(unknown=unknown, describe=describe.__name__), self.assertRaises(ValueError):
                     describe(unknown)

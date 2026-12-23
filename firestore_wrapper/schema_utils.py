@@ -34,8 +34,8 @@ def data_type_to_input_type(data_type) -> str:
 
 
 def _check_known_type(data_type):
-    # A tuple, not the dict: a nested schema is a dict, which has no hash.
-    if data_type not in tuple(INPUT_TYPES):
+    # By identity: a nested schema has no hash, and some foreign types compare equal to the built-in ones.
+    if not any(data_type is known for known in INPUT_TYPES):
         raise ValueError(f'Unknown data type: {data_type}')
 
 
