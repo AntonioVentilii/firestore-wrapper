@@ -4,8 +4,9 @@
 set -euo pipefail
 
 # -I skips binary files; the empty pattern lists every text file that is not empty, new ones too.
+# The end of the line above is the space before a dash that starts a line.
 found=$(git grep --untracked -zlI -e '' | xargs -0 perl -CSD -ne '
-  print "$ARGV:$.: $_" if /\x{2014}|(^|\s)\x{2013}\s/;
+  print "$ARGV:$.: $_" if /\x{2014}|\s\x{2013}\s/ || ($. > 1 && /^\x{2013}\s/);
   close ARGV if eof;
 ')
 if [ -n "$found" ]; then
