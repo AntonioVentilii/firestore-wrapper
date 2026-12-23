@@ -8,7 +8,7 @@ set -euo pipefail
 found=$(git grep --untracked -zlI -e '' | xargs -0 perl -CSD -ne '
   print "$ARGV:$.: $_" if /\x{2014}|\s\x{2013}\s/ || ($. > 1 && /^\x{2013}\s/);
   close ARGV if eof;
-')
+' --)
 if [ -n "$found" ]; then
   echo "$found"
   exit 1
