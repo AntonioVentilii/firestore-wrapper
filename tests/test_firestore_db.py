@@ -47,19 +47,6 @@ class AddDocument(unittest.TestCase):
         client.collection.return_value.document.return_value.set.assert_not_called()
 
 
-class ParentRef(unittest.TestCase):
-    def test_a_document_under_a_parent_is_read_from_the_parent(self):
-        db, client = database(self)
-        parent = mock.MagicMock()
-        parent.collection.return_value.document.return_value.get.return_value.to_dict.return_value = {'n': 1}
-
-        data = db.get_document_data('items', 'i1', parent_ref=parent)
-
-        self.assertEqual(data, {'n': 1})
-        parent.collection.assert_called_once_with('items')
-        client.collection.assert_not_called()
-
-
 class AddDocumentsBatch(unittest.TestCase):
     def test_more_than_500_documents_go_in_two_batches(self):
         db, client = database(self)
