@@ -3,8 +3,8 @@
 # no em dash (U+2014), no en dash (U+2013) as a break between spaces.
 set -euo pipefail
 
-# -I skips binary files; the empty pattern lists every text file that is not empty.
-found=$(git grep -zlI -e '' | xargs -0 perl -CSD -ne '
+# -I skips binary files; the empty pattern lists every text file that is not empty, new ones too.
+found=$(git grep --untracked -zlI -e '' | xargs -0 perl -CSD -ne '
   print "$ARGV:$.: $_" if /\x{2014}|(^|\s)\x{2013}\s/;
   close ARGV if eof;
 ')
