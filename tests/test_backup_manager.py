@@ -58,9 +58,9 @@ class BackupOnConstruction(unittest.TestCase):
         self.assertEqual([path.name for path in backup.iterdir()], ['users.json'])
 
     def test_a_backup_that_cannot_be_moved_in_place_does_not_count(self):
-        with mock.patch('firestore_wrapper.backup_manager.os.rename', side_effect=OSError('disk')):
-            with self.assertRaises(OSError):
-                self.backups()
+        moving = mock.patch('firestore_wrapper.backup_manager.os.rename', side_effect=OSError('disk'))
+        with moving, self.assertRaises(OSError):
+            self.backups()
 
         self.assertEqual(list((self.folder / 'db_backup').iterdir()), [])
 
