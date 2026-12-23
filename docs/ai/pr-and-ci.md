@@ -53,7 +53,7 @@ loosen a threshold to get to green (rule 11 of the standard): change the code.
 3. `ruff check .` and `mypy`
 4. `bash .github/scripts/check-dashes.sh` and `bash .github/scripts/check-file-length.sh`
 5. `npx --yes jscpd@5.4.2 .`
-6. `python setup.py sdist bdist_wheel` when `setup.py` changed.
+6. `pip install setuptools wheel && python setup.py sdist bdist_wheel` when `setup.py` changed.
 7. The docs pages the change makes stale ([`governance.md`](./governance.md#meta-update-map)).
 
 ## Merging
