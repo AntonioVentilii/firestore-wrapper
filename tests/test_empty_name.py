@@ -20,6 +20,12 @@ class AnEmptyName(unittest.TestCase):
 
         self.assertEqual(self.api.method_calls, [])
 
+    def test_in_a_batch_it_raises_before_the_batch_is_committed(self):
+        with self.assertRaises(ValueError):
+            self.db.add_documents_batch('users', [{'n': 1}, {'n': 2}], document_names=['u1', ''])
+
+        self.assertEqual(commits(self.api), [])
+
     def test_with_id_as_name_it_is_no_name(self):
         name = self.db.add_document('users', {'n': 1}, document_name='', id_as_name=True)
 

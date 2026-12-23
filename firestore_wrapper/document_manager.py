@@ -96,7 +96,7 @@ class DocumentManager(CollectionManager):
 
                 document_name = names_chunk[index] if names_chunk else None
                 if document_name is None or document_name not in existing_doc_names or overwrite:
-                    doc_ref = parent_ref.collection(collection_name).document(document_name)  # type: ignore[union-attr]
+                    doc_ref = self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref)
                     batch.set(doc_ref, data)
                 elif verbose:
                     print(f"Document with name '{document_name}' already exists. Skipping...")
