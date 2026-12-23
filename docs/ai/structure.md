@@ -1,7 +1,7 @@
 # Structure
 
-One flat package, [`firestore_wrapper/`](../../firestore_wrapper/), with one module per manager. No
-subpackages, no tests folder yet, no configuration file.
+One flat package, [`firestore_wrapper/`](../../firestore_wrapper/), with one module per manager and no
+subpackages. The tests are in [`tests/`](../../tests/).
 
 ## The mixin chain
 

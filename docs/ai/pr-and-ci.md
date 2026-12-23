@@ -23,20 +23,42 @@ no line starts with `Test:` or `Fix:`.
 
 ## CI
 
-One workflow today, [`publish-to-pypi.yml`](../../.github/workflows/publish-to-pypi.yml): on a `v*` tag
-it builds the package with Python 3.11 and uploads it to PyPI. Nothing runs on a pull request yet;
-the quality gate (lint, types, tests, size limits) comes in its own pull request and gets its section
-here.
+- [`ci.yml`](../../.github/workflows/ci.yml), on every pull request and on pushes to `main`: the quality
+  gate below. Its token can only read the repository.
+- [`publish-to-pypi.yml`](../../.github/workflows/publish-to-pypi.yml): on a `v*` tag it builds the
+  package with Python 3.11 and uploads it to PyPI.
+
+## The quality gate
+
+Set at the code of the day it came in; it only gets stricter. `main` requires one check, `checks-pass`,
+which fails unless every other job succeeded: a new job goes in its `needs`.
+
+| Job | What it checks | Where the limits are |
+| --- | -------------- | -------------------- |
+| `lint` | pyflakes and pycodestyle, the size and nesting of functions, boolean flags, commented-out code; the dash rule | [`ruff.toml`](../../ruff.toml), [`check-dashes.sh`](../../.github/scripts/check-dashes.sh) |
+| `types` | mypy on the package | [`mypy.ini`](../../mypy.ini) |
+| `size` | the length of each Python file, duplicated code | [`check-file-length.sh`](../../.github/scripts/check-file-length.sh), [`.jscpd.json`](../../.jscpd.json) |
+| `unit-tests` | the tests, on the oldest and the newest Python they pass on | [`ci.yml`](../../.github/workflows/ci.yml) |
+
+A `# noqa: ...` or a `# type: ignore[...]` on a line is that line's baseline: the code that was over a
+limit when the gate came in. The boolean flags of the public API keep theirs, since apps call them; every
+other one goes in the pull request that fixes its line, and the gate fails on one no longer needed. A pull
+request that lowers the duplication lowers the threshold with it. Never add a baseline, raise a limit or
+loosen a threshold to get to green (rule 11 of the standard): change the code.
 
 ## Before opening a pull request
 
-1. `pip install -e .` and `python -c "import firestore_wrapper, firestore_wrapper.schema_utils"`.
-2. The tests, once there are any ([`testing.md`](./testing.md)).
-3. `python setup.py sdist bdist_wheel` when `setup.py` changed.
-4. The docs pages the change makes stale ([`governance.md`](./governance.md#meta-update-map)).
+1. `pip install -e . -r requirements-dev.txt`
+2. `python -m unittest discover -s tests -t .`
+3. `ruff check .` and `mypy`
+4. `bash .github/scripts/check-dashes.sh` and `bash .github/scripts/check-file-length.sh`
+5. `npx --yes jscpd@5.4.2 .`
+6. `python setup.py sdist bdist_wheel` when `setup.py` changed.
+7. The docs pages the change makes stale ([`governance.md`](./governance.md#meta-update-map)).
 
 ## Merging
 
-Antonio merges every pull request by hand: never merge, never turn on auto-merge. `main` requires a
-pull request. A merge does not publish: only a `v*` tag does
+Antonio merges every pull request by hand: never merge, never turn on auto-merge. `main` takes only
+pull requests, squashed, with `checks-pass` green and every review thread resolved, and only
+collaborators can open one. A merge does not publish: only a `v*` tag does
 ([`workflows/release.md`](./workflows/release.md)).

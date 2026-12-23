@@ -1,31 +1,29 @@
 # Testing
 
-## Today
+## The unit tests
 
-There are no tests yet. Until there are, verify a change by importing the package and by reading
-the calls it makes:
+`unittest` from the standard library, in [`tests/`](../../tests/), one file per topic
+(`tests/test_<topic>.py`). They never touch the network or a real Firestore project.
 
 ```bash
-pip install -e .
-python -c "import firestore_wrapper, firestore_wrapper.schema_utils"
+python -m unittest discover -s tests -t .
 ```
 
-## Writing the first ones
+CI runs them on Python 3.9 and 3.14 ([`pr-and-ci.md`](./pr-and-ci.md#the-quality-gate)).
 
-- `unittest` from the standard library, in a `tests/` folder at the root, one file per topic
-  (`tests/test_<topic>.py`), run with `python -m unittest discover -s tests -t .`. No new test
-  dependency without Antonio's approval.
-- Never a real Firestore project. Build a `FirestoreDB` with
-  `google.oauth2.service_account.Credentials.from_service_account_file` and
-  `google.cloud.firestore.Client` patched where `firestore_base.py` imports them, then assert on the
-  calls the method makes on the mocked client (`collection`, `document`, `set`, `update`, `batch`).
-- `schema_utils.py` is pure: test it with real `schema.Schema` objects, no mock.
-- Backups: a temporary folder (`tempfile.TemporaryDirectory`) as `backup_folder`.
+## Writing one
+
+- The example to follow is [`tests/test_firestore_db.py`](../../tests/test_firestore_db.py): build the
+  database with `database(self)`, call one public method, assert on the calls it made on the client.
+- [`tests/support.py`](../../tests/support.py) holds what several tests need: `database(test)`, a
+  `FirestoreDB` on a mocked client together with that client, and `patched_google(test)`, the two Google
+  classes mocked, to test the constructor itself.
 - Test through the public methods of `FirestoreDB`, not a manager on its own, since users build
   `FirestoreDB`.
-
-When the first tests land, this page names the example to follow and CI runs them
-([`pr-and-ci.md`](./pr-and-ci.md)).
+- `schema_utils.py` is pure: test it with real `schema.Schema` objects, no mock
+  ([`tests/test_schema_utils.py`](../../tests/test_schema_utils.py)).
+- Backups have no test yet: use a temporary folder (`tempfile.TemporaryDirectory`) as `backup_folder`.
+- No new test dependency without Antonio's approval.
 
 ## By hand
 
