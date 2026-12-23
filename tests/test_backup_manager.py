@@ -10,7 +10,6 @@ from google.cloud.firestore_v1 import DocumentReference, GeoPoint
 from firestore_wrapper import FirestoreDB
 from tests.support import patched_google
 
-
 try:
     from google.cloud.firestore_v1.vector import Vector
 except ImportError:  # The oldest google-cloud-firestore the library accepts has no vectors.
