@@ -59,8 +59,7 @@ class CollectionManager(FirestoreBase):
         :param parent_ref: Optional parent collection reference.
         """
         parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        docs = parent_ref.collection(collection_name).stream()  # type: ignore[union-attr]
-        for doc in docs:
+        for doc in parent_ref.collection(collection_name).stream():  # type: ignore[union-attr]
             doc.reference.delete()
 
     def get_collection_size(self, collection_name: str, parent_ref: DocumentReference = None) -> int:
@@ -113,5 +112,4 @@ class CollectionManager(FirestoreBase):
         :return: A dictionary with document IDs as keys and document data dictionaries as values.
         """
         parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        collection = parent_ref.collection(collection_name).stream()  # type: ignore[union-attr]
-        return {doc.id: doc.to_dict() for doc in collection}
+        return {doc.id: doc.to_dict() for doc in parent_ref.collection(collection_name).stream()}  # type: ignore[union-attr]

@@ -40,8 +40,7 @@ class UtilityManager(FirestoreBase):
         :param new_field_name: The new name for the field.
         :param remove_old_field: If True, the old field name is removed from the documents.
         """
-        docs = self.db.collection(collection_name).stream()
-        for doc in docs:
+        for doc in self.db.collection(collection_name).stream():
             data = doc.to_dict()
             if old_field_name not in data:  # type: ignore[operator]
                 continue
@@ -57,8 +56,7 @@ class UtilityManager(FirestoreBase):
         :param collection_name: The name of the collection.
         :param field_name: The name of the field to parse.
         """
-        docs = self.db.collection(collection_name).stream()
-        for doc in docs:
+        for doc in self.db.collection(collection_name).stream():
             data = doc.to_dict()
             if field_name not in data:  # type: ignore[operator]
                 continue
