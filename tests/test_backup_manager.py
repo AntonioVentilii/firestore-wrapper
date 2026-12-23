@@ -1,7 +1,6 @@
 import json
 import tempfile
 import unittest
-from collections import UserList
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
@@ -10,6 +9,12 @@ from google.cloud.firestore_v1 import DocumentReference, GeoPoint
 
 from firestore_wrapper import FirestoreDB
 from tests.support import patched_google
+
+
+try:
+    from google.cloud.firestore_v1.vector import Vector
+except ImportError:  # The oldest google-cloud-firestore the library accepts has no vectors.
+    from collections import UserList as Vector
 
 
 class BackupOnConstruction(unittest.TestCase):
@@ -54,7 +59,7 @@ class BackupOnConstruction(unittest.TestCase):
             'owner': DocumentReference('users', 'u2', client=mock.MagicMock()),
             'place': GeoPoint(43.7, 11.2),
             'photo': b'\x00\xff',
-            'embedding': UserList([0.5, 1.0]),
+            'embedding': Vector([0.5, 1.0]),
             'nested': [{'at': datetime(2026, 1, 1)}],
         }
 
@@ -75,7 +80,7 @@ class BackupOnConstruction(unittest.TestCase):
     def test_a_value_with_no_json_form_raises(self):
         self.document.to_dict.return_value = {'odd': object()}
 
-        with self.assertRaises(TypeError):
+        with self.assertRaisesRegex(TypeError, 'type object$'):
             self.backups()
 
 

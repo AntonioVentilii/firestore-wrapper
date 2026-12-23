@@ -4,7 +4,7 @@ import base64
 import json
 import os
 from datetime import datetime, timedelta
-from typing import Any, Sequence
+from typing import Sequence
 
 from google.cloud.firestore_v1 import DocumentReference, GeoPoint
 
@@ -15,7 +15,7 @@ BACKUPS_FOLDER = 'db_backup'
 BACKUP_NAME_FORMAT = '%Y-%m-%d %H%M%S'
 
 
-def _to_json(value: Any) -> Any:
+def _to_json(value: object) -> object:
     """
     The JSON form of the Firestore values json does not know.
     """
@@ -27,7 +27,7 @@ def _to_json(value: Any) -> Any:
         return {'latitude': value.latitude, 'longitude': value.longitude}
     if isinstance(value, bytes):
         return base64.b64encode(value).decode('ascii')
-    # A vector: its class is missing from the oldest google-cloud-firestore the library accepts.
+    # A vector, which is a Sequence: its class is missing from the oldest google-cloud-firestore the library accepts.
     if isinstance(value, Sequence):
         return list(value)
     raise TypeError(f'A backup cannot hold a value of type {type(value).__name__}')
