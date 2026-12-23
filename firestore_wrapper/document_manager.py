@@ -13,10 +13,10 @@ class DocumentManager(CollectionManager):
 
     def __init__(self, credentials_path: str, database: str = None, collections: list[str] = None):
         """
-        Initializes the CollectionManager instance.
+        Initializes the DocumentManager instance.
 
         :param credentials_path: Path to the Google Cloud service account credentials JSON file.
-        :param database: Optional database URL. If provided, this database is used instead of the default.
+        :param database: Optional ID of the Firestore database to use instead of the default one.
         :param collections: Optional list of collection names to initialize.
         """
         super().__init__(credentials_path=credentials_path, database=database, collections=collections)
@@ -108,6 +108,13 @@ class DocumentManager(CollectionManager):
                 print(f"Batch {chunk_index + 1} write failed: {e}")
 
     def add_data(self, collection_name: str, data: dict, parent_ref: DocumentReference = None):
+        """
+        Adds a document with a generated name to a specified collection.
+
+        :param collection_name: The name of the collection.
+        :param data: The data for the document as a dictionary.
+        :param parent_ref: Optional parent document reference.
+        """
         parent_ref = parent_ref or self.db  # type: ignore[assignment]
         parent_ref.collection(collection_name).add(data)  # type: ignore[union-attr]
 

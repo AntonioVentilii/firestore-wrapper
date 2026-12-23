@@ -49,12 +49,6 @@ Found in the code today. Do not copy them; a pull request that removes one remov
 5. **`schema_utils.py` has no `from __future__ import annotations`** but annotates
    `-> list[KeyInfo]` ([`schema_utils.py:101`](../../firestore_wrapper/schema_utils.py)), so importing it
    fails on Python 3.7 and 3.8, which `setup.py` promises.
-6. **`database` documented as a URL.** The docstrings and the README call it a database URL, but
-   `firestore.Client(database=...)` takes the database ID
-   ([`firestore_base.py:14`](../../firestore_wrapper/firestore_base.py)).
-7. **Copy-pasted docstrings.** `DocumentManager.__init__` says it initializes the `CollectionManager`
-   ([`document_manager.py:16`](../../firestore_wrapper/document_manager.py)), `BackupManager.__init__`
-   the `FirestoreDB` ([`backup_manager.py:15`](../../firestore_wrapper/backup_manager.py)).
 8. **Type tables written as `if`/`elif` chains.** `get_data_type_str` and `data_type_to_input_type`
    each map Python types by hand ([`schema_utils.py:19`](../../firestore_wrapper/schema_utils.py)):
    one mapping per table (rules 5 and 16).

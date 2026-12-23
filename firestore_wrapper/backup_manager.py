@@ -12,10 +12,10 @@ class BackupManager(CollectionManager):
     def __init__(self, credentials_path: str, database: str = None, collections: list[str] = None,
                  backup_folder: str = None):
         """
-        Initializes the FirestoreDB instance.
+        Initializes the BackupManager instance and, with a backup folder, takes a backup if the latest one is too old.
 
         :param credentials_path: Path to the Google Cloud service account credentials JSON file.
-        :param database: Optional database URL. If provided, this database is used instead of the default.
+        :param database: Optional ID of the Firestore database to use instead of the default one.
         :param collections: Optional list of collection names to initialize.
         :param backup_folder: Optional path to a folder where backups will be stored.
         """

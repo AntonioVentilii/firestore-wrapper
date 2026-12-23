@@ -12,7 +12,7 @@ class UtilityManager(FirestoreBase):
         Initializes the UtilityManager instance.
 
         :param credentials_path: Path to the Google Cloud service account credentials JSON file.
-        :param database: Optional database URL. If provided, this database is used instead of the default.
+        :param database: Optional ID of the Firestore database to use instead of the default one.
         """
         super().__init__(credentials_path=credentials_path, database=database)
 
