@@ -71,7 +71,7 @@ jobs:
         run: python -m unittest discover -s tests -t .
 
   unit-tests-oldest-firestore:
-    # The tests on the google-cloud-firestore setup.py asks for at least: its lower bound stays true.
+    # Runs the tests on the oldest google-cloud-firestore setup.py accepts, so the declared minimum stays true.
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
