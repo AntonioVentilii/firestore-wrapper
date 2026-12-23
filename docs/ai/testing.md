@@ -19,7 +19,8 @@ CI runs them on Python 3.9 and 3.14 ([`pr-and-ci.md`](./pr-and-ci.md#the-quality
   `FirestoreDB` on a mocked client together with that client; `patched_google(test)`, the two Google
   classes mocked, to test the constructor itself; `recorded_database(test, stored)`, a `FirestoreDB` on the
   real client over the documents given, with only the network mocked, and `commits(api)`, what it wrote.
-  Prefer the last two: a mocked client gives the same object for any name, so a test passes with the wrong
+  `snapshot(name, data)` is a document as Firestore returns it, for what goes below one document.
+  Prefer `recorded_database`: a mocked client gives the same object for any name, so a test passes with the wrong
   collection or document too.
 - Test through the public methods of `FirestoreDB`, not a manager on its own, since users build
   `FirestoreDB`.

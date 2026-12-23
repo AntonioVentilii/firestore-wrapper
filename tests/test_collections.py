@@ -20,6 +20,12 @@ class ReadingACollection(unittest.TestCase):
         self.assertEqual(self.db.get_collection_data('users'), [ada, bob])
         self.assertEqual(self.db.get_collection_data_as_dict('users'), {'u1': ada, 'u2': bob})
 
+    def test_its_documents_are_snapshots(self):
+        documents = self.db.get_collection('users')
+
+        self.assertEqual([(document.id, document.to_dict()) for document in documents],
+                         [('u1', STORED['users/u1']), ('u2', STORED['users/u2'])])
+
     def test_with_id_puts_the_name_in_the_data(self):
         self.assertEqual(self.db.get_collection_data('others', with_id=True), [{'id': 'o1', 'name': 'jar'}])
 

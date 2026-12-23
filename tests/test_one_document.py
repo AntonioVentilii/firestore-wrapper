@@ -21,6 +21,32 @@ class AddingADocument(unittest.TestCase):
         self.assertEqual(commits(self.api), [])
 
 
+    def test_a_name_with_slashes_comes_back_whole(self):
+        name = self.db.add_document('users', {'n': 1}, document_name='u1/items/i1')
+
+        self.assertEqual(name, 'u1/items/i1')
+        self.assertEqual(commits(self.api), [[('users/u1/items/i1', [], {'n': 1})]])
+
+
+class ReadingADocument(unittest.TestCase):
+    def setUp(self):
+        self.db, self.api = recorded_database(self, {'users/u1': {'name': 'Ada'}, 'users/empty': {}})
+
+    def test_as_a_snapshot(self):
+        document = self.db.get_document('users', 'u1')
+
+        self.assertEqual((document.id, document.to_dict()), ('u1', {'name': 'Ada'}))
+
+    def test_as_data_with_its_name_when_asked(self):
+        self.assertEqual(self.db.get_document_data('users', 'u1'), {'name': 'Ada'})
+        self.assertEqual(self.db.get_document_data('users', 'u1', with_id=True), {'name': 'Ada', 'id': 'u1'})
+        self.api.list_collection_ids.assert_not_called()
+
+    def test_an_empty_document_is_not_a_missing_one(self):
+        self.assertEqual(self.db.get_document_data('users', 'empty'), {})
+        self.assertIsNone(self.db.get_document_data('users', 'nobody'))
+
+
 class AddingData(unittest.TestCase):
     def test_the_data_goes_under_a_name_made_up(self):
         db, api = recorded_database(self)

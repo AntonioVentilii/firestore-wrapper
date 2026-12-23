@@ -18,7 +18,7 @@ new optional parameter carried across a manager's methods (`parent_ref`, `operat
    `get_document_names`).
 5. **A constructor parameter** goes through every `__init__` on the mixin chain, by keyword
    ([`structure.md`](../structure.md#the-mixin-chain)).
-6. **Test it** with a mocked client ([`testing.md`](../testing.md)), and import the package.
+6. **Test it** with `recorded_database` ([`testing.md`](../testing.md)), and import the package.
 7. **Update the docs:** the method in [`reusability.md`](../reusability.md); the root `README.md` when
    users should know about it.
 8. **The version does not change here.** The release is its own pull request
