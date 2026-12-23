@@ -20,7 +20,6 @@ class AddingADocument(unittest.TestCase):
 
         self.assertEqual(commits(self.api), [])
 
-
     def test_a_name_with_slashes_comes_back_whole(self):
         name = self.db.add_document('users', {'n': 1}, document_name='u1/items/i1')
 
