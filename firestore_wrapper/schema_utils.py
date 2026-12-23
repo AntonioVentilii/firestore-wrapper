@@ -20,14 +20,16 @@ def extract_data_type(data_type) -> type:
 
 
 def get_data_type_str(data_type) -> str:
-    if isinstance(data_type, list):
-        return f'list[{get_data_type_str(extract_data_type(data_type[0]))}]'
+    data_type = extract_data_type(data_type)
+    if isinstance(data_type, list) and data_type:
+        return f'list[{get_data_type_str(data_type[0])}]'
     return _known_type(data_type).__name__
 
 
 def data_type_to_input_type(data_type) -> str:
-    if isinstance(data_type, list):
-        return f'list_{data_type_to_input_type(extract_data_type(data_type[0]))}'
+    data_type = extract_data_type(data_type)
+    if isinstance(data_type, list) and data_type:
+        return f'list_{data_type_to_input_type(data_type[0])}'
     return INPUT_TYPES[_known_type(data_type)]
 
 
@@ -47,10 +49,11 @@ class KeyInfo:
 
     @property
     def key(self):
-        if isinstance(self._key, Optional):
-            return self._key.schema
-        else:
-            return self._key
+        key = self._key
+        # Optional and Literal wrap the name, one inside the other too.
+        while hasattr(key, 'schema'):
+            key = key.schema
+        return key
 
     @property
     def value(self):
