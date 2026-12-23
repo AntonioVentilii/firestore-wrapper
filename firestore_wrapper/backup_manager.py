@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 from datetime import datetime, timedelta
@@ -29,11 +30,8 @@ class BackupManager(CollectionManager):
         self.ensure_backup()
 
     @property
-    def backup_folder(self) -> str:
-        v = self._backup_folder
-        if v is not None and '~' in v:
-            v = os.path.expanduser(v)
-        return v  # type: ignore[return-value]
+    def backup_folder(self) -> str | None:
+        return os.path.expanduser(self._backup_folder) if self._backup_folder else None
 
     @backup_folder.setter
     def backup_folder(self, value: str):
@@ -73,27 +71,20 @@ class BackupManager(CollectionManager):
             print('Property backup_folder must be provided to save backup. Nothing will be done.')
             return
 
-        backup_base_path = os.path.join(self.backup_folder, BACKUPS_FOLDER)
-
-        if not os.path.exists(backup_base_path):
-            self.save_collections_backup()
+        latest_backup = self._latest_backup(os.path.join(self.backup_folder, BACKUPS_FOLDER))
+        if latest_backup and datetime.now() - latest_backup <= timedelta(days=max_days):
+            print("A recent DB backup already exists. No new backup needed.")
+            print(f"Latest DB backup: {latest_backup}")
             return
+        self.save_collections_backup()
 
-        backup_dirs = [d for d in os.listdir(backup_base_path) if os.path.isdir(os.path.join(backup_base_path, d))]
-        backup_dates = []
-        for dir_name in backup_dirs:
-            try:
-                backup_date = datetime.strptime(dir_name, BACKUP_NAME_FORMAT)
-                backup_dates.append(backup_date)
-            except ValueError:
-                continue
-
-        if backup_dates:
-            latest_backup_date = max(backup_dates)
-            if datetime.now() - latest_backup_date > timedelta(days=max_days):
-                self.save_collections_backup()
-            else:
-                print("A recent DB backup already exists. No new backup needed.")
-                print(f"Latest DB backup: {latest_backup_date}")
-        else:
-            self.save_collections_backup()
+    @staticmethod
+    def _latest_backup(backups_path: str) -> datetime | None:
+        if not os.path.isdir(backups_path):
+            return None
+        dates = []
+        for name in os.listdir(backups_path):
+            # Whatever else is in the folder is not a backup.
+            with contextlib.suppress(ValueError):
+                dates.append(datetime.strptime(name, BACKUP_NAME_FORMAT))
+        return max(dates, default=None)
