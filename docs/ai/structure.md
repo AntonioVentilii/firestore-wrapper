@@ -27,7 +27,7 @@ base class by name breaks the chain for the classes after it (the history has on
 | One document or a batch of documents | `document_manager.py` |
 | A query (`where`, ordering, limits) | `query_manager.py` |
 | A migration over the documents of a collection (rename, convert a field) | `utility_manager.py` |
-| Backups and restores | `backup_manager.py` |
+| Backups | `backup_manager.py` |
 | Helpers on a `schema.Schema`, independent of Firestore | `schema_utils.py` |
 
 A new manager is a new module and a new base of `FirestoreDB`: ask Antonio first (rule 7 of the

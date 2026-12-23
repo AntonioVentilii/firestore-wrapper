@@ -21,12 +21,13 @@ Things that are not obvious from the code:
 - **`FirestoreDB` is built from mixins** that chain their `__init__` with `super()` and keyword
   arguments ([`structure.md`](./docs/ai/structure.md)). A new constructor parameter goes through every
   class on that chain.
-- **Every method works on the database root or under a document.** It takes
-  `parent_ref: DocumentReference = None` and starts from `parent_ref or self.db`, so the same call
-  reaches a subcollection ([`patterns.md`](./docs/ai/patterns.md)).
-- **A `backup_folder` makes the constructor read the database.** `BackupManager.__init__` calls
-  `ensure_backup()`, which writes a backup of every collection when the latest one is older than a week
-  ([`backup_manager.py:25`](./firestore_wrapper/backup_manager.py)).
+- **The collection, document and query methods work on the database root or under a document.** They take
+  `parent_ref: DocumentReference = None` and start from `parent_ref or self.db`, so the same call
+  reaches a subcollection ([`patterns.md`](./docs/ai/patterns.md)). `UtilityManager` and `BackupManager`
+  take none: they work on top-level collections only.
+- **A `backup_folder` can make the constructor read the database.** `BackupManager.__init__` calls
+  `ensure_backup()` ([`backup_manager.py:25`](./firestore_wrapper/backup_manager.py)): with no backup
+  from the last week it reads the collections and writes a new one, otherwise it only looks at the folder.
 - **A `v*` tag is a release.** [`publish-to-pypi.yml`](./.github/workflows/publish-to-pypi.yml) builds
   and uploads to PyPI the commit a `v*` tag points to; the version is `version=` in `setup.py`
   ([`workflows/release.md`](./docs/ai/workflows/release.md)).

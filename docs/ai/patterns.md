@@ -2,8 +2,9 @@
 
 ## The ones to follow
 
-- **Start from `parent_ref or self.db`.** A method that reads or writes takes
-  `parent_ref: DocumentReference = None` as its last parameter and begins with
+- **Start from `parent_ref or self.db`.** A collection, document or query method takes
+  `parent_ref: DocumentReference = None`, last in the signature (in `get_document_data` it comes before
+  `with_subcollections`, which was added later), and begins with
   `parent_ref = parent_ref or self.db`, then goes through `parent_ref.collection(name)`
   ([`collection_manager.py:51`](../../firestore_wrapper/collection_manager.py)). The same call then
   works on a top-level collection or on a subcollection of a document.
@@ -15,10 +16,10 @@
   ([`document_manager.py:41`](../../firestore_wrapper/document_manager.py)).
 - **Wrong arguments raise `ValueError`** before anything is written
   ([`document_manager.py:54`](../../firestore_wrapper/document_manager.py)).
-- **Validation is the caller's callable.** A write that accepts data takes
-  `validator: Validator = None` (`Callable[[dict], None]`,
-  [`document_manager.py:9`](../../firestore_wrapper/document_manager.py)) and calls it on the data
-  before writing; the validator raises when the data is wrong.
+- **Validation is the caller's callable.** `add_document`, `add_documents_batch` and `update_document`
+  take `validator: Validator = None` (`Callable[[dict], None]`,
+  [`document_manager.py:9`](../../firestore_wrapper/document_manager.py)) and call it on the data
+  before writing; the validator raises when the data is wrong. `add_data` is the write without one.
 - **Batches of at most 500 writes**, Firestore's limit, committed one batch at a time
   ([`document_manager.py:82`](../../firestore_wrapper/document_manager.py)).
 - **Snapshots or dicts, said in the name.** `get_document` and `get_collection` return Firestore
@@ -39,8 +40,9 @@ Found in the code today. Do not copy them; a pull request that removes one remov
    ([`document_manager.py:107`](../../firestore_wrapper/document_manager.py)); `validate_data` prints
    a `SchemaError` and returns `None` whether the data is valid or not
    ([`schema_utils.py:8`](../../firestore_wrapper/schema_utils.py)). Rule 6 of the standard.
-3. **I/O in a constructor.** With a `backup_folder`, building a `FirestoreDB` reads every collection
-   and may write a backup ([`backup_manager.py:25`](../../firestore_wrapper/backup_manager.py)).
+3. **I/O in a constructor.** With a `backup_folder`, building a `FirestoreDB` looks for a recent backup
+   and, when there is none, reads the collections and writes one
+   ([`backup_manager.py:25`](../../firestore_wrapper/backup_manager.py)).
 4. **`change_field_name` copies instead of renaming.** It writes the new field but `update` leaves the
    old one in place ([`utility_manager.py:28`](../../firestore_wrapper/utility_manager.py));
    `change_field_name_for_all_documents` deletes it with `firestore.DELETE_FIELD`.
@@ -61,8 +63,10 @@ Found in the code today. Do not copy them; a pull request that removes one remov
 10. **`add_collection` creates nothing.** Firestore creates a collection with its first document;
     `parent_ref.collection(name)` only builds a reference, so `add_collection` and `init_collections`
     have no effect on the server ([`collection_manager.py:29`](../../firestore_wrapper/collection_manager.py)).
-11. **`UtilityManager` ignores `parent_ref`.** Its methods work only on top-level collections, through
-    `self.db` ([`utility_manager.py:28`](../../firestore_wrapper/utility_manager.py)).
+11. **`UtilityManager` and `BackupManager` have no `parent_ref`.** They work only on top-level
+    collections ([`utility_manager.py:28`](../../firestore_wrapper/utility_manager.py),
+    [`backup_manager.py:56`](../../firestore_wrapper/backup_manager.py)), so a backup leaves out every
+    subcollection.
 12. **Boolean flag parameters** (`with_id`, `id_as_name`, `merge_if_existing`, `overwrite`, `verbose`,
     `create_if_missing`, `with_subcollections`, `remove_old_field`) switch what a method does (rule 9).
     They are public API and stay; a new method does not add one.

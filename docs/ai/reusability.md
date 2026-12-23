@@ -3,8 +3,9 @@
 Everything the package already offers. Search here, then in the code, before writing a new method or
 helper (rule 4 of the standard); add a line here when you add something others could use.
 
-Every method below that reads or writes takes `parent_ref` to work under a document
-([`patterns.md`](./patterns.md)), except the `UtilityManager` ones.
+The collection, document and query methods take `parent_ref` to work under a document
+([`patterns.md`](./patterns.md)); the `UtilityManager` and `BackupManager` ones work on top-level
+collections only.
 
 ## Client
 
