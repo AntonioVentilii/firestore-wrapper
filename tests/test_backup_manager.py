@@ -42,7 +42,7 @@ class BackupOnConstruction(unittest.TestCase):
         self.assertEqual(len(self.backups()), 1)
 
     def test_an_old_backup_gets_a_new_one(self):
-        self.past_backup(days=8)
+        self.past_backup(days=7)
 
         self.assertEqual(len(self.backups()), 2)
 
