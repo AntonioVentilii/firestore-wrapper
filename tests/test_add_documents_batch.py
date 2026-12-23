@@ -92,6 +92,16 @@ class AddDocumentsBatch(unittest.TestCase):
 
         shown.assert_not_called()
 
+    def test_a_name_is_looked_up_however_many_come_before_it(self):
+        db, api = recorded_database(self, {'users/n500': {'n': 0}})
+
+        db.add_documents_batch('users', [{'n': n} for n in range(501)], [f'n{n}' for n in range(501)])
+
+        ((*written,),) = commits(api)
+        self.assertEqual([path for path, _, _ in written], [f'users/n{n}' for n in range(500)])
+        asked = [len(call[1]['request']['documents']) for call in api.batch_get_documents.call_args_list]
+        self.assertEqual(asked, [500, 1])
+
     def test_verbose_says_what_was_skipped_and_written(self):
         with mock.patch('builtins.print') as shown:
             self.db.add_documents_batch('users', [{'n': 1}, {'n': 2}], ['u1', 'u2'], verbose=True)
