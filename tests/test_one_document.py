@@ -21,6 +21,17 @@ class AddingADocument(unittest.TestCase):
         self.assertEqual(commits(self.api), [])
 
 
+class AddingData(unittest.TestCase):
+    def test_the_data_goes_under_a_name_made_up(self):
+        db, api = recorded_database(self)
+
+        db.add_data('users', {'age': 40})
+
+        (((path, _, fields),),) = commits(api)
+        self.assertRegex(path, '^users/[A-Za-z0-9]{20}$')
+        self.assertEqual(fields, {'age': 40})
+
+
 class UpdatingADocument(unittest.TestCase):
     def setUp(self):
         self.db, self.api = recorded_database(self)
@@ -35,6 +46,14 @@ class UpdatingADocument(unittest.TestCase):
         self.db.update_document('users', 'u1', {'address': {'city': 'Pisa'}}, create_if_missing=True)
 
         self.assertEqual(commits(self.api), [[('users/u1', ['address.city'], {'address': {'city': 'Pisa'}})]])
+
+    def test_create_if_missing_writes_under_the_parent_and_gives_the_name(self):
+        parent = self.db.db.document('users/u1')
+
+        name = self.db.update_document('items', 'i1', {'n': 1}, create_if_missing=True, parent_ref=parent)
+
+        self.assertEqual(name, 'i1')
+        self.assertEqual(commits(self.api), [[('users/u1/items/i1', ['n'], {'n': 1})]])
 
     def test_the_validator_stops_the_write(self):
         for create_if_missing in (False, True):

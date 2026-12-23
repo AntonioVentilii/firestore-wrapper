@@ -44,7 +44,10 @@ class QueryingByField(unittest.TestCase):
             with self.subTest(**arguments):
                 db, api = recorded_database(self, STORED)
 
-                db.get_collection_data_by_field('users', 'age', 30, **arguments)
+                # The mocked network does not filter: what counts is the filter it is asked for.
+                data = db.get_collection_data_by_field('users', 'age', 30, **arguments)
+
+                self.assertEqual(data, [STORED['users/u1'], STORED['users/u2']])
 
                 asked = api.run_query.call_args[1]['request']['structured_query'].where.field_filter
                 self.assertEqual((asked.field.field_path, asked.value.integer_value), ('age', 30))

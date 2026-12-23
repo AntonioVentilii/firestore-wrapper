@@ -13,13 +13,14 @@ CI runs them on Python 3.9 and 3.14 ([`pr-and-ci.md`](./pr-and-ci.md#the-quality
 
 ## Writing one
 
-- The example to follow is [`tests/test_firestore_db.py`](../../tests/test_firestore_db.py): build the
-  database with `database(self)`, call one public method, assert on the calls it made on the client.
+- The example to follow is [`tests/test_one_document.py`](../../tests/test_one_document.py): build the
+  database with `recorded_database(self)`, call one public method, assert on what reached Firestore.
 - [`tests/support.py`](../../tests/support.py) holds what several tests need: `database(test)`, a
   `FirestoreDB` on a mocked client together with that client; `patched_google(test)`, the two Google
   classes mocked, to test the constructor itself; `recorded_database(test, stored)`, a `FirestoreDB` on the
   real client over the documents given, with only the network mocked, and `commits(api)`, what it wrote.
-  Prefer the last two for a write: they show the path, the mask and the fields that reach Firestore.
+  Prefer the last two: a mocked client gives the same object for any name, so a test passes with the wrong
+  collection or document too.
 - Test through the public methods of `FirestoreDB`, not a manager on its own, since users build
   `FirestoreDB`.
 - `schema_utils.py` is pure: test it with real `schema.Schema` objects, no mock
