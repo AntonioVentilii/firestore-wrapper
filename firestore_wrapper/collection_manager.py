@@ -35,7 +35,7 @@ class CollectionManager(FirestoreBase):
         Calls add_collection for each name. Nothing is written.
 
         :param collections: A list of collection names.
-        :param parent_ref: Optional reference of the document that holds the collection.
+        :param parent_ref: Optional reference of the document that holds the collections.
         """
         for collection in collections:
             self.add_collection(collection, parent_ref=parent_ref)
@@ -80,7 +80,7 @@ class CollectionManager(FirestoreBase):
         """
         Retrieves the names of the collections of the database, or of a document.
 
-        :param parent_ref: Optional reference of the document that holds the collection.
+        :param parent_ref: Optional reference of the document that holds the collections.
 
         :return: A list of collection names.
         """
