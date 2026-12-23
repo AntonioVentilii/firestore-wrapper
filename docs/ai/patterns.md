@@ -25,7 +25,7 @@
 - **Snapshots or dicts, said in the name.** `get_document` and `get_collection` return Firestore
   snapshots; `get_document_data` and `get_collection_data*` return plain dicts (`doc.to_dict()`).
 - **Progress goes to the module's logger**, `logging.getLogger(__name__)`
-  ([`backup_manager.py:15`](../../firestore_wrapper/backup_manager.py)): `info` for what was done, `warning`
+  ([`backup_manager.py`](../../firestore_wrapper/backup_manager.py)): `info` for what was done, `warning`
   for something asked and not done. The app decides where it goes.
 - **`from __future__ import annotations`** at the top of every module that uses `list[str]` or
   `X | None` in annotations, since the library promises Python 3.7.
@@ -44,7 +44,7 @@ Found in the code today. Do not copy them; a pull request that removes one remov
    ([`schema_utils.py:8`](../../firestore_wrapper/schema_utils.py)). Rule 6 of the standard.
 3. **I/O in a constructor.** With a `backup_folder`, building a `FirestoreDB` looks for a recent backup
    and, when there is none, reads the collections and writes one
-   ([`backup_manager.py:29`](../../firestore_wrapper/backup_manager.py)).
+   ([`backup_manager.py:25`](../../firestore_wrapper/backup_manager.py)).
 4. **`change_field_name` copies instead of renaming.** It writes the new field but `update` leaves the
    old one in place ([`utility_manager.py:28`](../../firestore_wrapper/utility_manager.py));
    `change_field_name_for_all_documents` deletes it with `firestore.DELETE_FIELD`.
@@ -56,7 +56,7 @@ Found in the code today. Do not copy them; a pull request that removes one remov
    ([`firestore_base.py:14`](../../firestore_wrapper/firestore_base.py)).
 7. **Copy-pasted docstrings.** `DocumentManager.__init__` says it initializes the `CollectionManager`
    ([`document_manager.py:16`](../../firestore_wrapper/document_manager.py)), `BackupManager.__init__`
-   the `FirestoreDB` ([`backup_manager.py:19`](../../firestore_wrapper/backup_manager.py)).
+   the `FirestoreDB` ([`backup_manager.py:15`](../../firestore_wrapper/backup_manager.py)).
 8. **Type tables written as `if`/`elif` chains.** `get_data_type_str` and `data_type_to_input_type`
    each map Python types by hand ([`schema_utils.py:19`](../../firestore_wrapper/schema_utils.py)):
    one mapping per table (rules 5 and 16).
@@ -67,7 +67,7 @@ Found in the code today. Do not copy them; a pull request that removes one remov
     have no effect on the server ([`collection_manager.py:29`](../../firestore_wrapper/collection_manager.py)).
 11. **`UtilityManager` and `BackupManager` have no `parent_ref`.** They work only on top-level
     collections ([`utility_manager.py:28`](../../firestore_wrapper/utility_manager.py),
-    [`backup_manager.py:58`](../../firestore_wrapper/backup_manager.py)), so a backup leaves out every
+    [`backup_manager.py:56`](../../firestore_wrapper/backup_manager.py)), so a backup leaves out every
     subcollection.
 12. **Boolean flag parameters** (`with_id`, `id_as_name`, `merge_if_existing`, `overwrite`, `verbose`,
     `create_if_missing`, `with_subcollections`, `remove_old_field`) switch what a method does (rule 9).
