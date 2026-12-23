@@ -65,10 +65,10 @@ class BackupOnConstruction(unittest.TestCase):
             logger.warning.assert_called_once()
 
     def test_the_latest_backup_is_the_one_that_counts(self):
-        self.past_backup(days=30)
-        self.past_backup(days=2)
+        for days in (30, 2, 20):
+            self.past_backup(days=days)
 
-        self.assertEqual(len(self.backups()), 2)
+        self.assertEqual(len(self.backups()), 3)
 
     def test_a_backup_is_text_people_can_read(self):
         self.document.to_dict.return_value = {'name': 'Zo\u00eb'}

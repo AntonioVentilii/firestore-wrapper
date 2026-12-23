@@ -73,20 +73,20 @@ class BackupManager(CollectionManager):
         if not self.backup_folder:
             return
 
-        latest_backup = self._latest_backup(os.path.join(self.backup_folder, BACKUPS_FOLDER))
+        latest_backup = _latest_backup(os.path.join(self.backup_folder, BACKUPS_FOLDER))
         if latest_backup and datetime.now() - latest_backup <= timedelta(days=max_days):
             logger.info('No new backup needed: the latest is of %s', latest_backup)
             return
         self.save_collections_backup()
 
-    @staticmethod
-    def _latest_backup(backups_path: str) -> datetime | None:
-        if not os.path.isdir(backups_path):
-            return None
-        dates = []
-        for entry in os.scandir(backups_path):
-            # Whatever else is in the folder is not a backup.
-            with contextlib.suppress(ValueError):
-                if entry.is_dir():
-                    dates.append(datetime.strptime(entry.name, BACKUP_NAME_FORMAT))
-        return max(dates, default=None)
+
+def _latest_backup(backups_path: str) -> datetime | None:
+    if not os.path.isdir(backups_path):
+        return None
+    dates = []
+    for entry in os.scandir(backups_path):
+        # Whatever else is in the folder is not a backup.
+        with contextlib.suppress(ValueError):
+            if entry.is_dir():
+                dates.append(datetime.strptime(entry.name, BACKUP_NAME_FORMAT))
+    return max(dates, default=None)
