@@ -52,7 +52,7 @@ class BackupOnConstruction(unittest.TestCase):
 
             self.backups()
 
-        self.assertIn('Backup completed at', logs.output[0])
+        self.assertIn(f'Backup completed at {self.folder}', logs.output[0])
         self.assertIn('No new backup needed', logs.output[1])
         shown.assert_not_called()
 
