@@ -4,10 +4,12 @@ from unittest import mock
 
 from firestore_wrapper import FirestoreDB
 
+KEY_FILE_READER = 'firestore_wrapper.firestore_base.service_account.Credentials.from_service_account_file'
+
 
 def patched_google(test) -> tuple[mock.MagicMock, mock.MagicMock]:
     """The key file reader and the Firestore client class, mocked for one test: no key file, no network."""
-    credentials = mock.patch('firestore_wrapper.firestore_base.service_account.Credentials.from_service_account_file')
+    credentials = mock.patch(KEY_FILE_READER)
     client_class = mock.patch('firestore_wrapper.firestore_base.firestore.Client')
     test.addCleanup(credentials.stop)
     test.addCleanup(client_class.stop)
