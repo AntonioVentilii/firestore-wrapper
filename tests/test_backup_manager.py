@@ -48,7 +48,10 @@ class BackupOnConstruction(unittest.TestCase):
         with self.assertLogs('firestore_wrapper.backup_manager', 'INFO') as logs, mock.patch('builtins.print') as shown:
             self.backups()
 
+            self.backups()
+
         self.assertIn('Backup completed at', logs.output[0])
+        self.assertIn('No new backup needed', logs.output[1])
         shown.assert_not_called()
 
     def test_only_a_backup_asked_for_warns_that_there_is_no_folder(self):

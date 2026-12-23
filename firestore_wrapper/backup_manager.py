@@ -84,8 +84,9 @@ class BackupManager(CollectionManager):
         if not os.path.isdir(backups_path):
             return None
         dates = []
-        for name in os.listdir(backups_path):
+        for entry in os.scandir(backups_path):
             # Whatever else is in the folder is not a backup.
             with contextlib.suppress(ValueError):
-                dates.append(datetime.strptime(name, BACKUP_NAME_FORMAT))
+                if entry.is_dir():
+                    dates.append(datetime.strptime(entry.name, BACKUP_NAME_FORMAT))
         return max(dates, default=None)
