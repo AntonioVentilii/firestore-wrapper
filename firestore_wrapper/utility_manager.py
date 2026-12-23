@@ -45,10 +45,9 @@ class UtilityManager(FirestoreBase):
             data = doc.to_dict()
             if old_field_name not in data:  # type: ignore[operator]
                 continue
-            data[new_field_name] = data.pop(old_field_name)  # type: ignore[index, union-attr]
-            doc.reference.update(data)  # type: ignore[arg-type]
-            if remove_old_field:
-                doc.reference.update({old_field_name: firestore.DELETE_FIELD})
+            removal = {old_field_name: firestore.DELETE_FIELD} if remove_old_field else {}
+            # The new name comes last, so renaming a field to its own name keeps it.
+            doc.reference.update({**removal, new_field_name: data[old_field_name]})  # type: ignore[index]
 
     def parse_field_from_string_to_float_for_all_documents(self, collection_name: str, field_name: str):
         """
@@ -62,5 +61,4 @@ class UtilityManager(FirestoreBase):
             data = doc.to_dict()
             if field_name not in data:  # type: ignore[operator]
                 continue
-            data[field_name] = float(data[field_name])  # type: ignore[index]
-            doc.reference.update(data)  # type: ignore[arg-type]
+            doc.reference.update({field_name: float(data[field_name])})  # type: ignore[index]
