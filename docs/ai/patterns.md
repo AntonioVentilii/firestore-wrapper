@@ -24,6 +24,9 @@
   ([`document_manager.py:82`](../../firestore_wrapper/document_manager.py)).
 - **Snapshots or dicts, said in the name.** `get_document` and `get_collection` return Firestore
   snapshots; `get_document_data` and `get_collection_data*` return plain dicts (`doc.to_dict()`).
+- **Progress goes to the module's logger**, `logging.getLogger(__name__)`
+  ([`backup_manager.py:15`](../../firestore_wrapper/backup_manager.py)): `info` for what was done, `warning`
+  for something asked and not done. The app decides where it goes.
 - **`from __future__ import annotations`** at the top of every module that uses `list[str]` or
   `X | None` in annotations, since the library promises Python 3.7.
 
@@ -33,7 +36,6 @@ Found in the code today. Do not copy them; a pull request that removes one remov
 
 1. **`print` instead of logging or raising.** Progress and failures go to standard output, where a
    library's caller cannot catch or silence them:
-   [`backup_manager.py:50`](../../firestore_wrapper/backup_manager.py),
    [`document_manager.py:101`](../../firestore_wrapper/document_manager.py),
    [`schema_utils.py:7`](../../firestore_wrapper/schema_utils.py).
 2. **Errors swallowed.** A failed batch commit is printed and the next batch runs

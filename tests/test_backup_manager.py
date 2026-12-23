@@ -44,6 +44,21 @@ class BackupOnConstruction(unittest.TestCase):
 
         self.assertEqual(len(self.backups()), 2)
 
+    def test_a_backup_is_logged_and_prints_nothing(self):
+        with self.assertLogs('firestore_wrapper.backup_manager', 'INFO') as logs, mock.patch('builtins.print') as shown:
+            self.backups()
+
+        self.assertIn('Backup completed at', logs.output[0])
+        shown.assert_not_called()
+
+    def test_only_a_backup_asked_for_warns_that_there_is_no_folder(self):
+        with mock.patch('firestore_wrapper.backup_manager.logger') as logger:
+            db = FirestoreDB(credentials_path='key.json')
+            logger.warning.assert_not_called()
+
+            db.save_collections_backup()
+            logger.warning.assert_called_once()
+
 
 if __name__ == '__main__':
     unittest.main()
