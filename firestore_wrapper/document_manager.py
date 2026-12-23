@@ -54,7 +54,7 @@ class DocumentManager(CollectionManager):
         if not document_name and not id_as_name:
             raise ValueError('document_name must be provided if id_as_name is False')
         if document_name and id_as_name:
-            raise ValueError('document_name will be ignored if id_as_name is True')
+            raise ValueError('document_name cannot be given if id_as_name is True')
         if validator:
             validator(data)
         parent_ref = parent_ref or self.db  # type: ignore[assignment]
