@@ -8,7 +8,7 @@ from .collection_manager import CollectionManager
 
 Validator = Callable[[dict], None]
 
-# How many documents go in one commit.
+# How many documents go in one request, to read or to write.
 MAX_BATCH_SIZE = 500
 
 
@@ -89,10 +89,10 @@ class DocumentManager(CollectionManager):
                 validator(data)
         doc_refs = [self.create_doc_ref(collection_name, name, parent_ref=parent_ref) for name in names]
 
-        taken = set() if overwrite else self._taken_names([doc_ref for doc_ref, name in zip(doc_refs, names) if name])
+        taken = set() if overwrite else self._existing([doc_ref for doc_ref, name in zip(doc_refs, names) if name])
         writes = []
         for doc_ref, data in zip(doc_refs, data_list):
-            if overwrite or doc_ref.id not in taken:
+            if doc_ref.path not in taken:
                 writes.append((doc_ref, data))
             elif verbose:
                 print(f"Document with name '{doc_ref.id}' already exists. Skipping...")
@@ -108,13 +108,13 @@ class DocumentManager(CollectionManager):
             batch.set(doc_ref, data)
         return batch
 
-    def _taken_names(self, doc_refs: list[DocumentReference]) -> set[str]:
-        taken: set[str] = set()
+    def _existing(self, doc_refs: list[DocumentReference]) -> set[str]:
+        paths: set[str] = set()
         for i in range(0, len(doc_refs), MAX_BATCH_SIZE):
             # No field is asked for: only whether the document is there.
             snapshots = self.db.get_all(doc_refs[i:i + MAX_BATCH_SIZE], field_paths=[])
-            taken.update(snapshot.id for snapshot in snapshots if snapshot.exists)
-        return taken
+            paths.update(snapshot.reference.path for snapshot in snapshots if snapshot.exists)
+        return paths
 
     def add_data(self, collection_name: str, data: dict, parent_ref: DocumentReference = None):
         parent_ref = parent_ref or self.db  # type: ignore[assignment]

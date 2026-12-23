@@ -36,7 +36,7 @@ collections only.
 | Name | What |
 | ---- | ---- |
 | `Validator` | `Callable[[dict], None]`: the type of the `validator` parameters |
-| `MAX_BATCH_SIZE` | How many documents `add_documents_batch` puts in one commit |
+| `MAX_BATCH_SIZE` | How many documents `add_documents_batch` reads or writes in one request |
 | `create_doc_ref` | A `DocumentReference` for a name in a collection |
 | `add_document` | Write one document under a name or a generated id; validates, can merge |
 | `add_documents_batch` | Write many documents in batches, checked before the first write; skips existing names unless `overwrite` |
