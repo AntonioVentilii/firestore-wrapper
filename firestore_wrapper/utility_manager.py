@@ -26,7 +26,7 @@ class UtilityManager(FirestoreBase):
         :param new_field_name: The new name for the field.
         """
         doc = self.db.collection(collection_name).document(document_name)
-        value = doc.get().to_dict()[old_field_name]  # type: ignore[index]
+        value = (doc.get().to_dict() or {})[old_field_name]
         # The new name comes last, so renaming a field to its own name keeps it.
         doc.update({old_field_name: firestore.DELETE_FIELD, new_field_name: value})
 
