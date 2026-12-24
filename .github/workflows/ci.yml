@@ -47,7 +47,7 @@ jobs:
           persist-credentials: false
       - name: Keep files short
         run: bash .github/scripts/check-file-length.sh
-      - name: No more duplicated code than today
+      - name: No duplicated code
         run: bash .github/scripts/check-duplication.sh
 
   unit-tests:

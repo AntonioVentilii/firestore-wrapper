@@ -44,9 +44,9 @@ which fails unless every other job succeeded: a new job goes in its `needs`.
 A `# noqa: ...` or a `# type: ignore[...]` on a line is that line's baseline: the code that was over
 a limit when the gate came in. The boolean flags and the long signatures of the public API keep
 theirs, since apps call them; every other one goes in the pull request that fixes its line, and the
-gate fails on one no longer needed. A pull request that lowers the duplication lowers the threshold
-with it. Never add a baseline, raise a limit or loosen a threshold to get to green (rule 11 of the
-standard): change the code.
+gate fails on one no longer needed. No duplicated code is allowed: the threshold is 0. Never add a
+baseline, raise a limit or loosen a threshold to get to green (rule 11 of the standard): change the
+code.
 
 ## Before opening a pull request
 

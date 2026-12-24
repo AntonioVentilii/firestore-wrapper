@@ -20,7 +20,7 @@ Things that are not obvious from the code:
   them: keep the old one working, or say so in the pull request.
 - **`FirestoreDB` is built from mixins** that chain their `__init__` with `super()` and keyword
   arguments ([`structure.md`](./docs/ai/structure.md)). A new constructor parameter goes through every
-  class from `FirestoreDB` to the one that uses it.
+  `__init__` from `FirestoreDB` to the class that uses it.
 - **The collection, document and query methods work on the database root or under a document.** They take
   `parent_ref: DocumentReference | None = None`, the database root when it is not given, so the same call
   reaches a subcollection ([`patterns.md`](./docs/ai/patterns.md)). `UtilityManager` and `BackupManager`
@@ -29,6 +29,7 @@ Things that are not obvious from the code:
 - **A `backup_folder` can make the constructor read the database.** `BackupManager.__init__` calls
   `ensure_backup()` (`BackupManager.__init__` in [`backup_manager.py`](./firestore_wrapper/backup_manager.py)): with no backup
   from the last week it reads the collections and writes a new one, otherwise it only looks at the folder.
+  A backup that fails there is logged as an error and the object is built all the same.
 - **A `v*` tag is a release.** [`publish-to-pypi.yml`](./.github/workflows/publish-to-pypi.yml) builds
   and uploads to PyPI the commit a `v*` tag points to; the version is `version=` in `setup.py`
   ([`workflows/release.md`](./docs/ai/workflows/release.md)).
