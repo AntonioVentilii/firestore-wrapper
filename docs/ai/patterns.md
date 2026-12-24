@@ -21,8 +21,9 @@
   `update_document` take `validator: Validator = None` (`Callable[[dict], None]`, `Validator` in
   [`document_manager.py`](../../firestore_wrapper/document_manager.py)) and call it on the data
   before writing; the validator raises when the data is wrong. `add_data` is the write without one.
-- **Batches of at most 500 writes**, Firestore's limit, committed one batch at a time
-  (`add_documents_batch` in [`document_manager.py`](../../firestore_wrapper/document_manager.py)).
+- **Batches of at most `MAX_BATCH_SIZE` writes**, all built before the first is committed, so a
+  wrong argument writes nothing (`add_documents_batch` in
+  [`document_manager.py`](../../firestore_wrapper/document_manager.py)).
 - **Snapshots or dicts, said in the name.** `get_document` and `get_collection` return Firestore
   snapshots; `get_document_data` and `get_collection_data*` return plain dicts (`doc.to_dict()`).
 - **A migration writes only the field it changes**, in one `update` per document, so what others
@@ -43,9 +44,9 @@ and line numbers change with every merge.
   [`backup_manager.py`](../../firestore_wrapper/backup_manager.py), `add_documents_batch` in
   [`document_manager.py`](../../firestore_wrapper/document_manager.py), `validate_data` in
   [`schema_utils.py`](../../firestore_wrapper/schema_utils.py).
-- **Errors swallowed.** A failed batch commit is printed and the next batch runs
-  (`add_documents_batch` in [`document_manager.py`](../../firestore_wrapper/document_manager.py));
-  `validate_data` prints a `SchemaError` and returns `None` whether the data is valid or not
+- **Errors swallowed.** A failed batch commit is printed by `_commit` and the next batch runs
+  ([`document_manager.py`](../../firestore_wrapper/document_manager.py)); `validate_data` prints a
+  `SchemaError` and returns `None` whether the data is valid or not
   ([`schema_utils.py`](../../firestore_wrapper/schema_utils.py)). Rule 6 of the standard.
 - **I/O in a constructor.** With a `backup_folder`, building a `FirestoreDB` looks for a recent
   backup and, when there is none, reads the collections and writes one (`BackupManager.__init__` in

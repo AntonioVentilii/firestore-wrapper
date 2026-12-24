@@ -1,12 +1,15 @@
 from __future__ import annotations
 
-from typing import Callable
+from typing import Callable, Sequence
 
-from google.cloud.firestore_v1 import DocumentReference, DocumentSnapshot
+from google.cloud.firestore_v1 import DocumentReference, DocumentSnapshot, WriteBatch
 
 from .collection_manager import CollectionManager
 
 Validator = Callable[[dict], None]
+
+# How many documents go in one commit.
+MAX_BATCH_SIZE = 500
 
 
 class DocumentManager(CollectionManager):
@@ -68,7 +71,8 @@ class DocumentManager(CollectionManager):
                             validator: Validator = None, overwrite: bool = False, verbose: bool = False,  # noqa: FBT001, FBT002
                             parent_ref: DocumentReference = None):
         """
-        Adds or updates multiple documents in a specified collection using batch operations.
+        Adds or updates multiple documents in a specified collection using batch operations. Every argument is checked
+        before the first write: a wrong name, value or document raises and leaves the collection as it was.
 
         :param collection_name: The collection to which documents will be added.
         :param data_list: List of data dictionaries for each document.
@@ -78,35 +82,32 @@ class DocumentManager(CollectionManager):
         :param verbose: If True, print additional information during the operation.
         :param parent_ref: Optional parent document reference.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        existing_doc_names = self.get_document_names(collection_name, parent_ref=parent_ref)
-        max_batch_size = 500  # Firestore's limit
+        names: Sequence[str | None] = [None] * len(data_list) if document_names is None else document_names
+        if len(names) != len(data_list):
+            raise ValueError('document_names must have a name for each item of data_list')
+        if validator:
+            for data in data_list:
+                validator(data)
+        doc_refs = [self.create_doc_ref(collection_name, name, parent_ref=parent_ref) for name in names]
 
-        chunks = [data_list[i:i + max_batch_size] for i in range(0, len(data_list), max_batch_size)]
-        name_chunks = [document_names[i:i + max_batch_size] if document_names else None for i in
-                       range(0, len(document_names or []), max_batch_size)]
+        taken = set() if overwrite else set(self.get_document_names(collection_name, parent_ref=parent_ref))
+        writes = []
+        for name, doc_ref, data in zip(names, doc_refs, data_list):
+            if name not in taken:
+                writes.append((doc_ref, data))
+            elif verbose:
+                print(f"Document with name '{name}' already exists. Skipping...")
 
-        for chunk_index, chunk in enumerate(chunks):
-            batch = self.db.batch()
-            names_chunk = name_chunks[chunk_index] if name_chunks else [None] * len(chunk)
+        # Every batch is built, so every value encoded, before the first one is committed.
+        batches = [self._batch(writes[i:i + MAX_BATCH_SIZE]) for i in range(0, len(writes), MAX_BATCH_SIZE)]
+        for batch_number, batch in enumerate(batches, start=1):
+            _commit(batch, batch_number, verbose=verbose)
 
-            for index, data in enumerate(chunk):
-                if validator:
-                    validator(data)
-
-                document_name = names_chunk[index] if names_chunk else None
-                if document_name is None or document_name not in existing_doc_names or overwrite:
-                    doc_ref = self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref)
-                    batch.set(doc_ref, data)
-                elif verbose:
-                    print(f"Document with name '{document_name}' already exists. Skipping...")
-
-            try:
-                batch.commit()
-                if verbose:
-                    print(f"Batch {chunk_index + 1} write successful.")
-            except Exception as e:
-                print(f"Batch {chunk_index + 1} write failed: {e}")
+    def _batch(self, writes: list[tuple[DocumentReference, dict]]) -> WriteBatch:
+        batch = self.db.batch()
+        for doc_ref, data in writes:
+            batch.set(doc_ref, data)
+        return batch
 
     def add_data(self, collection_name: str, data: dict, parent_ref: DocumentReference = None):
         """
@@ -209,3 +210,12 @@ class DocumentManager(CollectionManager):
                                                                          with_subcollections=with_subcollections)
                 data[subcollection.id] = sub_data
         return data
+
+
+def _commit(batch: WriteBatch, batch_number: int, *, verbose: bool) -> None:
+    try:
+        batch.commit()
+        if verbose:
+            print(f'Batch {batch_number} write successful.')
+    except Exception as e:
+        print(f'Batch {batch_number} write failed: {e}')
