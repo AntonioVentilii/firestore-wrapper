@@ -10,15 +10,6 @@ from .firestore_base import FirestoreBase
 
 class QueryManager(FirestoreBase):
 
-    def __init__(self, credentials_path: str, database: str | None = None):
-        """
-        Initializes the QueryManager instance.
-
-        :param credentials_path: Path to the Google Cloud service account credentials JSON file.
-        :param database: Optional ID of the Firestore database to use instead of the default one.
-        """
-        super().__init__(credentials_path=credentials_path, database=database)
-
     def get_collection_document_by_field(self, collection_name: str, field_name: str, field_value: object,
                                          operator: str = '==',
                                          parent_ref: DocumentReference | None = None) -> Iterator[DocumentSnapshot]:

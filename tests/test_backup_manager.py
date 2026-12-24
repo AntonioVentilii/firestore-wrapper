@@ -127,9 +127,9 @@ class BackupOnConstruction(unittest.TestCase):
     def test_a_backup_that_stops_halfway_does_not_count(self):
         self.stream.side_effect = ConnectionError('lost')
 
-        with self.assertRaises(ConnectionError):
-            self.backups()
-        self.assertEqual(list((self.folder / 'db_backup').iterdir()), [])
+        with self.assertLogs('firestore_wrapper.backup_manager', 'ERROR') as logs:
+            self.assertEqual(self.backups(), [])
+        self.assertIn('ConnectionError: lost', logs.output[0])
 
         self.stream.side_effect = None
         (backup,) = self.backups()
@@ -137,13 +137,11 @@ class BackupOnConstruction(unittest.TestCase):
 
     def test_a_backup_that_cannot_be_moved_in_place_does_not_count(self):
         moving = mock.patch('firestore_wrapper.backup_manager.os.rename', side_effect=OSError('disk'))
-        with moving as rename, self.assertRaises(OSError):
-            self.backups()
+        with moving as rename, self.assertLogs('firestore_wrapper.backup_manager', 'ERROR'):
+            self.assertEqual(self.backups(), [])
 
         # Only within one disk is a rename a single step.
         self.assertTrue(rename.call_args[0][0].startswith(str(self.folder / 'db_backup')))
-
-        self.assertEqual(list((self.folder / 'db_backup').iterdir()), [])
 
     def test_a_backup_is_named_after_its_start(self):
         with mock.patch('firestore_wrapper.backup_manager.datetime', wraps=datetime) as clock:
@@ -193,11 +191,14 @@ class BackupOnConstruction(unittest.TestCase):
             },
         )
 
-    def test_a_value_with_no_json_form_raises(self):
+    def test_a_value_with_no_json_form_raises_when_the_backup_is_asked_for(self):
         self.document.to_dict.return_value = {'odd': object()}
+        db = FirestoreDB(credentials_path='key.json', collections=['users'])
+        db.backup_folder = str(self.folder)
 
-        with self.assertRaisesRegex(TypeError, 'type object$'):
-            self.backups()
+        for backup in (db.save_collections_backup, db.ensure_backup):
+            with self.subTest(backup.__name__), self.assertRaisesRegex(TypeError, 'type object$'):
+                backup()
 
 
 if __name__ == '__main__':

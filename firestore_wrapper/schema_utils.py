@@ -6,18 +6,22 @@ from schema import And, Optional, Schema, SchemaError
 INPUT_TYPES = {str: 'text', int: 'number', float: 'number', bool: 'checkbox'}
 
 
-def validate_data(data: dict, data_schema: Schema) -> None:
+def validate_data(data: dict, data_schema: Schema) -> bool:
     """
     Validates data against a schema and prints the result.
 
     :param data: The data as a dictionary.
     :param data_schema: The schema.
+
+    :return: True when the data is valid, False when it is not.
     """
     try:
         data_schema.validate(data)
-        print('Data is valid.')
     except SchemaError as e:
         print('Data is invalid:', str(e))
+        return False
+    print('Data is valid.')
+    return True
 
 
 def extract_data_type(data_type: object) -> object:
