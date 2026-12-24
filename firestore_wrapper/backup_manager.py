@@ -43,7 +43,8 @@ class BackupManager(CollectionManager):
     def __init__(self, credentials_path: str, database: str | None = None, collections: list[str] | None = None,
                  backup_folder: str | None = None):
         """
-        Initializes the BackupManager instance and, with a backup folder, takes a backup if the latest one is too old.
+        Initializes the BackupManager instance and, with a backup folder, takes a backup if the latest one is too old. A
+        backup that fails is logged as an error and does not stop the object from being built.
 
         :param credentials_path: Path to the Google Cloud service account credentials JSON file.
         :param database: Optional ID of the Firestore database to use instead of the default one.
@@ -53,7 +54,11 @@ class BackupManager(CollectionManager):
         super().__init__(credentials_path=credentials_path, database=database, collections=collections)
         self._backup_folder = backup_folder
         self.collections_to_backup = collections
-        self.ensure_backup()
+        try:
+            self.ensure_backup()
+        except Exception:
+            # An app must start without its backup too: the next object built on the folder tries again.
+            logger.exception('The backup failed')
 
     @property
     def backup_folder(self) -> str | None:
