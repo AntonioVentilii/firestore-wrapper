@@ -12,7 +12,9 @@ class TheClient(unittest.TestCase):
         FirestoreDB(credentials_path='key.json', database='orders')
 
         credentials.assert_called_once_with('key.json')
-        client_class.assert_called_once_with(credentials=credentials.return_value, database='orders')
+        client_class.assert_called_once_with(
+            project=credentials.return_value.project_id, credentials=credentials.return_value, database='orders'
+        )
 
 
 class AddDocument(unittest.TestCase):

@@ -12,7 +12,7 @@ The collection, document and query methods take `parent_ref` to work under a doc
 | Name | Where | What |
 | ---- | ----- | ---- |
 | `FirestoreDB` | [`core.py`](../../firestore_wrapper/core.py) | The one class users build; every method below |
-| `self.db` | [`firestore_base.py`](../../firestore_wrapper/firestore_base.py) | The `google.cloud.firestore.Client` |
+| `self.db` | [`firestore_base.py`](../../firestore_wrapper/firestore_base.py) | The `google.cloud.firestore.Client`, on the project of the credentials file |
 | `self._collection_ref` | [`firestore_base.py`](../../firestore_wrapper/firestore_base.py) | A collection of the database or, with `parent_ref`, of a document; for the managers' own use |
 | `self.credentials` | [`firestore_base.py`](../../firestore_wrapper/firestore_base.py) | The service account credentials read from `credentials_path` |
 
