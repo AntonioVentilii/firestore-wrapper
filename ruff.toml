@@ -12,13 +12,19 @@ target-version = "py37"
 # FBT001/FBT002: no boolean flag parameters. The ones in the public API carry a `noqa` and stay, since apps call
 # them; a new function takes none.
 select = ["E", "W", "F", "C90", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR1702", "ERA", "FBT001", "FBT002",
-          "RUF013", "RUF100"]
+          "RUF013", "RUF100", "RET", "C4", "PIE", "RSE", "SIM", "B", "N", "I", "UP", "PLR2004", "Q"]
+# RET, C4, PIE, RSE, SIM: straight code (rule 16 of the standard). B: likely bugs. N: PEP 8 names. I: sorted
+# imports. UP: the newer syntax the oldest supported Python allows. PLR2004: no bare number in a comparison. Q: strings
+# in single quotes, docstrings in double ones.
 preview = true
 explicit-preview-rules = true
 
 [lint.per-file-ignores]
 # The package's public names are imported here to be re-exported.
 "firestore_wrapper/__init__.py" = ["F401"]
+
+[lint.flake8-quotes]
+inline-quotes = "single"
 
 [lint.mccabe]
 max-complexity = 10

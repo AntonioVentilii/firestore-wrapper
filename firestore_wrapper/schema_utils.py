@@ -2,53 +2,79 @@ from __future__ import annotations
 
 from schema import And, Optional, Schema, SchemaError
 
+# The types a schema key can have, each with its HTML input type.
+INPUT_TYPES = {str: 'text', int: 'number', float: 'number', bool: 'checkbox'}
+
 
 def validate_data(data: dict, data_schema: Schema) -> None:
+    """
+    Validates data against a schema and prints the result.
+
+    :param data: The data as a dictionary.
+    :param data_schema: The schema.
+    """
     try:
         data_schema.validate(data)
-        print("Data is valid.")
+        print('Data is valid.')
     except SchemaError as e:
-        print("Data is invalid:", str(e))
+        print('Data is invalid:', str(e))
 
 
 def extract_data_type(data_type: object) -> object:
-    if isinstance(data_type, And):
-        return data_type.args[0]
-    else:
-        return data_type
+    """
+    Gives the type a schema asks for, inside And too.
+
+    :param data_type: The value of a schema key.
+
+    :return: The type.
+    """
+    while isinstance(data_type, And):
+        data_type = data_type.args[0]
+    return data_type
 
 
 def get_data_type_str(data_type: object) -> str:
-    if data_type is str:
-        return 'str'
-    elif data_type is int:
-        return 'int'
-    elif data_type is float:
-        return 'float'
-    elif data_type is bool:
-        return 'bool'
-    elif isinstance(data_type, list):
-        return f'list[{get_data_type_str(extract_data_type(data_type[0]))}]'
-    else:
-        raise ValueError(f'Unknown data type: {data_type}')
+    """
+    Names a data type. An unknown one raises ValueError.
+
+    :param data_type: str, int, float, bool or a list, described by its first type.
+
+    :return: The name, such as 'int' or 'list[str]'.
+    """
+    return _describe(data_type, 'list[{}]', {known: known.__name__ for known in INPUT_TYPES})
 
 
 def data_type_to_input_type(data_type: object) -> str:
-    if data_type is str:
-        return 'text'
-    elif data_type is int:
-        return 'number'
-    elif data_type is float:
-        return 'number'
-    elif data_type is bool:
-        return 'checkbox'
-    elif isinstance(data_type, list):
-        return f'list_{data_type_to_input_type(extract_data_type(data_type[0]))}'
-    else:
-        raise ValueError(f'Unknown data type: {data_type}')
+    """
+    Gives the HTML input type for a data type. An unknown one raises ValueError.
+
+    :param data_type: str, int, float, bool or a list, described by its first type.
+
+    :return: The input type, such as 'number' or 'list_text'.
+    """
+    return _describe(data_type, 'list_{}', INPUT_TYPES)
+
+
+def _describe(data_type: object, list_form: str, names: dict[type, str]) -> str:
+    data_type = extract_data_type(data_type)
+    if isinstance(data_type, list) and data_type:
+        return list_form.format(_describe(data_type[0], list_form, names))
+    return names[_known_type(data_type)]
+
+
+def _known_type(data_type: object) -> type:
+    for known in INPUT_TYPES:
+        # By identity: a nested schema has no hash, and some foreign types compare equal to the built-in ones.
+        if data_type is known:
+            return known
+    raise ValueError(f'Unknown data type: {data_type}')
 
 
 class KeyInfo:
+    """
+    A key of a schema: its name, whether it is required, its data type and the HTML input that fits it. The key is a
+    name, alone or inside Optional.
+    """
 
     def __init__(self, key: str | Optional, value: object) -> None:
         self._key = key
@@ -56,10 +82,11 @@ class KeyInfo:
 
     @property
     def key(self) -> str:
-        if isinstance(self._key, Optional):
-            return self._key.schema
-        else:
-            return self._key
+        key = self._key
+        # Optional and Literal wrap the name, one inside the other too.
+        while hasattr(key, 'schema'):
+            key = key.schema
+        return key
 
     @property
     def value(self) -> object:
@@ -79,14 +106,13 @@ class KeyInfo:
 
     @property
     def data_type_str(self) -> str:
-        return get_data_type_str(self.data_type)
+        return get_data_type_str(self.value)
 
     @property
     def input_type(self) -> str:
         if self.key == 'email':
             return 'email'
-        else:
-            return data_type_to_input_type(self.data_type)
+        return data_type_to_input_type(self.value)
 
     def __str__(self) -> str:
         desc = {
@@ -96,12 +122,15 @@ class KeyInfo:
             'Data Type Str': self.data_type_str,
             'Input Type': self.input_type,
         }
-        text = ', '.join([f'{k}: {v}' for k, v in desc.items()])
-        return f'KeyInfo({text})'
+        return 'KeyInfo(' + ', '.join(f'{name}: {value}' for name, value in desc.items()) + ')'
 
 
 def get_schema_keys(schema: Schema) -> list[KeyInfo]:
-    keys_info = []
-    for key, value in schema.schema.items():
-        keys_info.append(KeyInfo(key, value))
-    return keys_info
+    """
+    Describes the keys of a schema.
+
+    :param schema: The schema, of a dictionary.
+
+    :return: A KeyInfo for each key.
+    """
+    return [KeyInfo(key, value) for key, value in schema.schema.items()]
