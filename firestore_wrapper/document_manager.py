@@ -141,7 +141,7 @@ class DocumentManager(CollectionManager):
         return self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref).get()
 
     def update_document(self, collection_name: str, document_name: str, data: dict, validator: Validator | None = None,  # noqa: PLR0913
-                        create_if_missing: bool = False, parent_ref: DocumentReference | None = None) -> str | None:  # noqa: FBT001, FBT002
+                        create_if_missing: bool = False, parent_ref: DocumentReference | None = None) -> str:  # noqa: FBT001, FBT002
         """
         Updates a document in a specified collection. A field given is replaced whole, and a dotted name reaches a
         nested field. With create_if_missing the data is merged instead: a map is merged key by key, and a dot is part
@@ -154,7 +154,7 @@ class DocumentManager(CollectionManager):
         :param create_if_missing: If True, create the document if it does not exist.
         :param parent_ref: Optional parent document reference.
 
-        :return: The name of the document with create_if_missing, None without.
+        :return: The name of the document.
         """
         if create_if_missing:
             return self.add_document(collection_name, data, document_name, validator=validator, merge_if_existing=True,
@@ -162,7 +162,7 @@ class DocumentManager(CollectionManager):
         if validator:
             validator(data)
         self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref).update(data)
-        return None
+        return document_name
 
     def delete_document(self, collection_name: str, document_name: str,
                         parent_ref: DocumentReference | None = None) -> None:
