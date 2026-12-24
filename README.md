@@ -8,7 +8,7 @@ Firestore databases, including document management, querying, and batch operatio
 
 - Simplified document addition, update, and retrieval
 - Batch operations support
-- Automated backup and restoration capabilities
+- Automated backups to JSON files, when you set a `backup_folder`
 - Customizable query methods
 
 ## Installation
@@ -36,10 +36,10 @@ from firestore_wrapper import FirestoreDB
 
 # Path to your Firestore credentials JSON file
 credentials_path = 'path/to/your/credentials.json'
-database_url = 'your-database-url'  # Optional, if using a custom Firestore database
+database = 'your-database-id'  # Optional, if using a database other than the default one
 
 # Initialize the FirestoreDB instance
-db = FirestoreDB(credentials_path=credentials_path, database=database_url)
+db = FirestoreDB(credentials_path=credentials_path, database=database)
 ```
 
 ### Adding a Document
@@ -80,15 +80,9 @@ please create an issue in the [GitHub repository](https://github.com/AntonioVent
 
 ## Contributing
 
-Contributions to `firestore-wrapper` are welcome!
-Whether it's bug reports, feature requests, or code contributions, please feel free to make a contribution. For code
-contributions, please:
-
-1. Fork the repository.
-2. Create a new branch for your feature or fix.
-3. Submit a pull request.
-
-Please ensure your code adheres to the project's coding standards and includes appropriate tests.
+Bug reports and feature requests are welcome: please
+[open an issue](https://github.com/AntonioVentilii/firestore-wrapper/issues). Pull requests are open to collaborators
+only.
 
 ## License
 

@@ -50,9 +50,9 @@ and line numbers change with every merge.
 - **I/O in a constructor.** With a `backup_folder`, building a `FirestoreDB` looks for a recent
   backup and, when there is none, reads the collections and writes one (`BackupManager.__init__` in
   [`backup_manager.py`](../../firestore_wrapper/backup_manager.py)).
-- **`database` documented as a URL.** The docstrings and the README call it a database URL, but
+- **`database` documented as a URL.** The docstrings call it a database URL, but
   `firestore.Client(database=...)` takes the database ID
-  ([`firestore_base.py`](../../firestore_wrapper/firestore_base.py)).
+  ([`firestore_base.py:14`](../../firestore_wrapper/firestore_base.py)).
 - **Copy-pasted docstrings.** `DocumentManager.__init__` says it initializes the `CollectionManager`
   ([`document_manager.py`](../../firestore_wrapper/document_manager.py)), `BackupManager.__init__`
   the `FirestoreDB` ([`backup_manager.py`](../../firestore_wrapper/backup_manager.py)).
