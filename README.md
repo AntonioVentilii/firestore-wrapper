@@ -8,7 +8,8 @@ Firestore databases, including document management, querying, and batch operatio
 
 - Simplified document addition, update, and retrieval
 - Batch operations support
-- Automated backups to JSON files, when you set a `backup_folder`
+- Automated backups to JSON files, when you set a `backup_folder`. One that fails while `FirestoreDB` is being built does not stop
+  it: it is logged as an error by the `firestore_wrapper.backup_manager` logger
 - Customizable query methods
 
 ## Installation
