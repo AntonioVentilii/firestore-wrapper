@@ -159,10 +159,10 @@ class DocumentManager(CollectionManager):
         if create_if_missing:
             return self.add_document(collection_name, data, document_name, validator=validator, merge_if_existing=True,
                                      parent_ref=parent_ref)
-        else:
-            if validator:
-                validator(data)
-            self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref).update(data)
+        if validator:
+            validator(data)
+        self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref).update(data)
+        return None
 
     def delete_document(self, collection_name: str, document_name: str, parent_ref: DocumentReference = None):
         """

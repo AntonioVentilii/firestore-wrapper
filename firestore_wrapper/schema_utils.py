@@ -15,9 +15,9 @@ def validate_data(data: dict, data_schema: Schema):
     """
     try:
         data_schema.validate(data)
-        print("Data is valid.")
+        print('Data is valid.')
     except SchemaError as e:
-        print("Data is invalid:", str(e))
+        print('Data is invalid:', str(e))
 
 
 def extract_data_type(data_type):
@@ -112,8 +112,7 @@ class KeyInfo:
     def input_type(self):
         if self.key == 'email':
             return 'email'
-        else:
-            return data_type_to_input_type(self.value)
+        return data_type_to_input_type(self.value)
 
     def __str__(self):
         desc = {
@@ -123,8 +122,7 @@ class KeyInfo:
             'Data Type Str': self.data_type_str,
             'Input Type': self.input_type,
         }
-        text = ', '.join([f'{k}: {v}' for k, v in desc.items()])
-        return f'KeyInfo({text})'
+        return 'KeyInfo(' + ', '.join(f'{name}: {value}' for name, value in desc.items()) + ')'
 
 
 def get_schema_keys(schema: Schema) -> list[KeyInfo]:
@@ -135,7 +133,4 @@ def get_schema_keys(schema: Schema) -> list[KeyInfo]:
 
     :return: A KeyInfo for each key.
     """
-    keys_info = []
-    for key, value in schema.schema.items():
-        keys_info.append(KeyInfo(key, value))
-    return keys_info
+    return [KeyInfo(key, value) for key, value in schema.schema.items()]

@@ -72,8 +72,3 @@ and line numbers change with every merge.
 - **Boolean flag parameters** (`with_id`, `id_as_name`, `merge_if_existing`, `overwrite`, `verbose`,
   `create_if_missing`, `with_subcollections`, `remove_old_field`) switch what a method does (rule 9).
   They are public API and stay; a new method does not add one.
-- **Straight-code slips** (rule 16): a value held only to be returned (`get_collection_data_as_dict`
-  in [`collection_manager.py`](../../firestore_wrapper/collection_manager.py)), `else` after a
-  `return` (`get_collection_data` in
-  [`collection_manager.py`](../../firestore_wrapper/collection_manager.py), `extract_data_type` in
-  [`schema_utils.py`](../../firestore_wrapper/schema_utils.py)).

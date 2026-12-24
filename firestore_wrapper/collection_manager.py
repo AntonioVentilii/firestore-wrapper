@@ -57,8 +57,7 @@ class CollectionManager(FirestoreBase):
         :param collection_name: The name of the collection to delete.
         :param parent_ref: Optional reference of the document that holds the collection.
         """
-        docs = self._collection_ref(collection_name, parent_ref).stream()
-        for doc in docs:
+        for doc in self._collection_ref(collection_name, parent_ref).stream():
             doc.reference.delete()
 
     def get_collection_size(self, collection_name: str, parent_ref: DocumentReference = None) -> int:
@@ -97,8 +96,7 @@ class CollectionManager(FirestoreBase):
         collection = self._collection_ref(collection_name, parent_ref).stream()
         if with_id:
             return [{'id': doc.id, **(doc.to_dict() or {})} for doc in collection]
-        else:
-            return [doc.to_dict() or {} for doc in collection]
+        return [doc.to_dict() or {} for doc in collection]
 
     def get_collection_data_as_dict(self, collection_name: str, parent_ref: DocumentReference = None) -> dict:
         """
@@ -109,6 +107,4 @@ class CollectionManager(FirestoreBase):
 
         :return: A dictionary with document IDs as keys and document data dictionaries as values.
         """
-        collection = self._collection_ref(collection_name, parent_ref).stream()
-        ret = {doc.id: doc.to_dict() for doc in collection}
-        return ret
+        return {doc.id: doc.to_dict() for doc in self._collection_ref(collection_name, parent_ref).stream()}

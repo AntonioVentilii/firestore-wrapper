@@ -63,6 +63,16 @@ class SchemaKeys(unittest.TestCase):
                 with self.subTest(unknown=unknown, describe=describe.__name__), self.assertRaises(ValueError):
                     describe(unknown)
 
+    def test_a_key_describes_itself(self):
+        (key,) = get_schema_keys(Schema({Optional('price'): float}))
+
+        self.assertTrue(key.is_float)
+        self.assertEqual(
+            str(key),
+            "KeyInfo(Key: price, Required: False, Data Type: <class 'float'>, "
+            'Data Type Str: float, Input Type: number)',
+        )
+
 
 if __name__ == '__main__':
     unittest.main()
