@@ -1,22 +1,25 @@
 from __future__ import annotations
 
-from typing import Callable
+from typing import Callable, Sequence
 
-from google.cloud.firestore_v1 import DocumentReference, DocumentSnapshot
+from google.cloud.firestore_v1 import DocumentReference, DocumentSnapshot, WriteBatch
 
 from .collection_manager import CollectionManager
 
 Validator = Callable[[dict], None]
+
+# How many documents go in one request, to read or to write.
+MAX_BATCH_SIZE = 500
 
 
 class DocumentManager(CollectionManager):
 
     def __init__(self, credentials_path: str, database: str = None, collections: list[str] = None):
         """
-        Initializes the CollectionManager instance.
+        Initializes the DocumentManager instance.
 
         :param credentials_path: Path to the Google Cloud service account credentials JSON file.
-        :param database: Optional database URL. If provided, this database is used instead of the default.
+        :param database: Optional ID of the Firestore database to use instead of the default one.
         :param collections: Optional list of collection names to initialize.
         """
         super().__init__(credentials_path=credentials_path, database=database, collections=collections)
@@ -27,13 +30,15 @@ class DocumentManager(CollectionManager):
         Creates a document reference for a specific document in a collection.
 
         :param collection_name: The name of the collection.
-        :param document_name: Optional name of the document.
+        :param document_name: Optional name of the document. Without one Firestore makes up a unique id; an empty one
+            raises ValueError.
         :param parent_ref: Optional parent document reference.
 
         :return: A DocumentReference object for the specified document.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        return parent_ref.collection(collection_name).document(document_name)  # type: ignore[union-attr]
+        if document_name == '':
+            raise ValueError('document_name cannot be empty')
+        return self._collection_ref(collection_name, parent_ref).document(document_name)
 
     def add_document(self, collection_name: str, data: dict, document_name: str = None, id_as_name: bool = False,  # noqa: FBT001, FBT002, PLR0913
                      validator: Validator = None, merge_if_existing: bool = False,  # noqa: FBT001, FBT002
@@ -54,20 +59,20 @@ class DocumentManager(CollectionManager):
         if not document_name and not id_as_name:
             raise ValueError('document_name must be provided if id_as_name is False')
         if document_name and id_as_name:
-            raise ValueError('document_name will be ignored if id_as_name is True')
+            raise ValueError('document_name cannot be given if id_as_name is True')
         if validator:
             validator(data)
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        if id_as_name:
-            document_name = parent_ref.collection(collection_name).document().id  # type: ignore[union-attr]
-        parent_ref.collection(collection_name).document(document_name).set(data, merge=merge_if_existing)  # type: ignore[union-attr]
-        return document_name  # type: ignore[return-value]
+        # Without a name Firestore makes up a unique id.
+        doc_ref = self.create_doc_ref(collection_name, document_name or None, parent_ref=parent_ref)
+        doc_ref.set(data, merge=merge_if_existing)
+        return document_name or doc_ref.id
 
     def add_documents_batch(self, collection_name: str, data_list: list[dict], document_names: list[str] = None,  # noqa: PLR0913
                             validator: Validator = None, overwrite: bool = False, verbose: bool = False,  # noqa: FBT001, FBT002
                             parent_ref: DocumentReference = None):
         """
-        Adds or updates multiple documents in a specified collection using batch operations.
+        Adds or updates multiple documents in a specified collection using batch operations. Every argument is checked
+        before the first write: a wrong name, value or document raises and leaves the collection as it was.
 
         :param collection_name: The collection to which documents will be added.
         :param data_list: List of data dictionaries for each document.
@@ -77,39 +82,50 @@ class DocumentManager(CollectionManager):
         :param verbose: If True, print additional information during the operation.
         :param parent_ref: Optional parent document reference.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        existing_doc_names = self.get_document_names(collection_name, parent_ref=parent_ref)
-        max_batch_size = 500  # Firestore's limit
+        names: Sequence[str | None] = [None] * len(data_list) if document_names is None else document_names
+        if len(names) != len(data_list):
+            raise ValueError('document_names must have a name for each item of data_list')
+        if validator:
+            for data in data_list:
+                validator(data)
+        doc_refs = [self.create_doc_ref(collection_name, name, parent_ref=parent_ref) for name in names]
 
-        chunks = [data_list[i:i + max_batch_size] for i in range(0, len(data_list), max_batch_size)]
-        name_chunks = [document_names[i:i + max_batch_size] if document_names else None for i in
-                       range(0, len(document_names or []), max_batch_size)]
+        taken = set() if overwrite else self._existing([doc_ref for doc_ref, name in zip(doc_refs, names) if name])
+        writes = []
+        for doc_ref, data in zip(doc_refs, data_list):
+            if doc_ref.path not in taken:
+                writes.append((doc_ref, data))
+            elif verbose:
+                print(f"Document with name '{doc_ref.id}' already exists. Skipping...")
 
-        for chunk_index, chunk in enumerate(chunks):
-            batch = parent_ref.batch()  # type: ignore[union-attr]
-            names_chunk = name_chunks[chunk_index] if name_chunks else [None] * len(chunk)
+        # Every batch is built, so every value encoded, before the first one is committed.
+        batches = [self._batch(writes[i:i + MAX_BATCH_SIZE]) for i in range(0, len(writes), MAX_BATCH_SIZE)]
+        for batch_number, batch in enumerate(batches, start=1):
+            _commit(batch, batch_number, verbose=verbose)
 
-            for index, data in enumerate(chunk):
-                if validator:
-                    validator(data)
+    def _batch(self, writes: list[tuple[DocumentReference, dict]]) -> WriteBatch:
+        batch = self.db.batch()
+        for doc_ref, data in writes:
+            batch.set(doc_ref, data)
+        return batch
 
-                document_name = names_chunk[index] if names_chunk else None
-                if document_name is None or document_name not in existing_doc_names or overwrite:
-                    doc_ref = parent_ref.collection(collection_name).document(document_name)  # type: ignore[union-attr]
-                    batch.set(doc_ref, data)
-                elif verbose:
-                    print(f"Document with name '{document_name}' already exists. Skipping...")
-
-            try:
-                batch.commit()
-                if verbose:
-                    print(f'Batch {chunk_index + 1} write successful.')
-            except Exception as e:
-                print(f'Batch {chunk_index + 1} write failed: {e}')
+    def _existing(self, doc_refs: list[DocumentReference]) -> set[str]:
+        paths: set[str] = set()
+        for i in range(0, len(doc_refs), MAX_BATCH_SIZE):
+            # No field is asked for: only whether the document is there.
+            snapshots = self.db.get_all(doc_refs[i:i + MAX_BATCH_SIZE], field_paths=[])
+            paths.update(snapshot.reference.path for snapshot in snapshots if snapshot.exists)
+        return paths
 
     def add_data(self, collection_name: str, data: dict, parent_ref: DocumentReference = None):
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        parent_ref.collection(collection_name).add(data)  # type: ignore[union-attr]
+        """
+        Adds a document with a generated name to a specified collection.
+
+        :param collection_name: The name of the collection.
+        :param data: The data for the document as a dictionary.
+        :param parent_ref: Optional parent document reference.
+        """
+        self._collection_ref(collection_name, parent_ref).add(data)
 
     def get_document(self, collection_name: str, document_name: str,
                      parent_ref: DocumentReference = None) -> DocumentSnapshot:
@@ -122,13 +138,14 @@ class DocumentManager(CollectionManager):
 
         :return: A DocumentSnapshot object of the retrieved document.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        return parent_ref.collection(collection_name).document(document_name).get()  # type: ignore[union-attr]
+        return self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref).get()
 
     def update_document(self, collection_name: str, document_name: str, data: dict, validator: Validator = None,  # noqa: PLR0913
                         create_if_missing: bool = False, parent_ref: DocumentReference = None):  # noqa: FBT001, FBT002
         """
-        Updates a document in a specified collection. Optionally creates the document if it does not exist.
+        Updates a document in a specified collection. A field given is replaced whole, and a dotted name reaches a
+        nested field. With create_if_missing the data is merged instead: a map is merged key by key, and a dot is part
+        of the name.
 
         :param collection_name: The name of the collection.
         :param document_name: The name of the document to update.
@@ -136,14 +153,15 @@ class DocumentManager(CollectionManager):
         :param validator: Optional callable to validate the data dictionary.
         :param create_if_missing: If True, create the document if it does not exist.
         :param parent_ref: Optional parent document reference.
+
+        :return: The name of the document with create_if_missing, None without.
         """
         if create_if_missing:
             return self.add_document(collection_name, data, document_name, validator=validator, merge_if_existing=True,
                                      parent_ref=parent_ref)
         if validator:
             validator(data)
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        parent_ref.collection(collection_name).document(document_name).update(data)  # type: ignore[union-attr]
+        self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref).update(data)
         return None
 
     def delete_document(self, collection_name: str, document_name: str, parent_ref: DocumentReference = None):
@@ -154,8 +172,7 @@ class DocumentManager(CollectionManager):
         :param document_name: The name of the document to delete.
         :param parent_ref: Optional parent document reference.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        parent_ref.collection(collection_name).document(document_name).delete()  # type: ignore[union-attr]
+        self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref).delete()
 
     def get_document_names(self, collection_name: str, parent_ref: DocumentReference = None) -> list[str]:
         """
@@ -166,11 +183,10 @@ class DocumentManager(CollectionManager):
 
         :return: A list of document names in the specified collection.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        return [doc.id for doc in parent_ref.collection(collection_name).stream()]  # type: ignore[union-attr]
+        return [doc.id for doc in self._collection_ref(collection_name, parent_ref).stream()]
 
     def get_document_data(self, collection_name: str, document_name: str, with_id: bool = False,  # noqa: FBT001, FBT002
-                          parent_ref: DocumentReference = None, with_subcollections: bool = False) -> dict:  # noqa: FBT001, FBT002
+                          parent_ref: DocumentReference = None, with_subcollections: bool = False) -> dict | None:  # noqa: FBT001, FBT002
         """
         Retrieves the data of a specified document in a collection.
 
@@ -178,24 +194,34 @@ class DocumentManager(CollectionManager):
         :param document_name: The name of the document.
         :param with_id: If True, includes the document's ID in the returned dictionary.
         :param parent_ref: Optional parent document reference.
-        :param with_subcollections: If True, includes data for all subcollections.
+        :param with_subcollections: If True, includes data for all subcollections, each under its name: a field with the
+            same name gives way.
 
-        :return: A dictionary containing the document's data.
+        :return: A dictionary containing the document's data, or None when the document does not exist.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        document = parent_ref.collection(collection_name).document(document_name).get()  # type: ignore[union-attr]
-        data = document.to_dict()
-        if with_id:
-            data['id'] = document.id
-        if with_subcollections:
-            doc_ref = self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref)
-            subcollections = doc_ref.collections()
-            for subcollection in subcollections:
-                sub_document_names = self.get_document_names(subcollection.id, parent_ref=doc_ref)
-                sub_data = {}
-                for sub_document_name in sub_document_names:
-                    sub_data[sub_document_name] = self.get_document_data(subcollection.id, sub_document_name,
-                                                                         with_id=with_id, parent_ref=doc_ref,
-                                                                         with_subcollections=with_subcollections)
-                data[subcollection.id] = sub_data
-        return data
+        document = self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref).get()
+        return _snapshot_data(document, with_id=with_id, with_subcollections=with_subcollections)
+
+
+def _snapshot_data(document: DocumentSnapshot, *, with_id: bool, with_subcollections: bool) -> dict | None:
+    data = document.to_dict()
+    if data is None:
+        return None
+    if with_id:
+        data['id'] = document.id
+    if with_subcollections:
+        for subcollection in document.reference.collections():
+            data[subcollection.id] = {
+                sub_document.id: _snapshot_data(sub_document, with_id=with_id, with_subcollections=True)
+                for sub_document in subcollection.stream()
+            }
+    return data
+
+
+def _commit(batch: WriteBatch, batch_number: int, *, verbose: bool) -> None:
+    try:
+        batch.commit()
+        if verbose:
+            print(f'Batch {batch_number} write successful.')
+    except Exception as e:
+        print(f'Batch {batch_number} write failed: {e}')
