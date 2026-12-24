@@ -1,4 +1,9 @@
+from __future__ import annotations
+
 from schema import And, Optional, Schema, SchemaError
+
+# The types a schema key can have, each with its HTML input type.
+INPUT_TYPES = {str: 'text', int: 'number', float: 'number', bool: 'checkbox'}
 
 
 def validate_data(data: dict, data_schema: Schema):
@@ -17,33 +22,23 @@ def extract_data_type(data_type) -> type:
 
 
 def get_data_type_str(data_type) -> str:
-    if data_type is str:
-        return 'str'
-    elif data_type is int:
-        return 'int'
-    elif data_type is float:
-        return 'float'
-    elif data_type is bool:
-        return 'bool'
-    elif isinstance(data_type, list):
+    if isinstance(data_type, list):
         return f'list[{get_data_type_str(extract_data_type(data_type[0]))}]'
-    else:
-        raise ValueError(f'Unknown data type: {data_type}')
+    return _known_type(data_type).__name__
 
 
 def data_type_to_input_type(data_type) -> str:
-    if data_type is str:
-        return 'text'
-    elif data_type is int:
-        return 'number'
-    elif data_type is float:
-        return 'number'
-    elif data_type is bool:
-        return 'checkbox'
-    elif isinstance(data_type, list):
+    if isinstance(data_type, list):
         return f'list_{data_type_to_input_type(extract_data_type(data_type[0]))}'
-    else:
-        raise ValueError(f'Unknown data type: {data_type}')
+    return INPUT_TYPES[_known_type(data_type)]
+
+
+def _known_type(data_type) -> type:
+    for known in INPUT_TYPES:
+        # By identity: a nested schema has no hash, and some foreign types compare equal to the built-in ones.
+        if data_type is known:
+            return known
+    raise ValueError(f'Unknown data type: {data_type}')
 
 
 class KeyInfo:
