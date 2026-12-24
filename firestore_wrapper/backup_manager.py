@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 from datetime import datetime, timedelta
 
 from .collection_manager import CollectionManager
@@ -52,14 +53,19 @@ class BackupManager(CollectionManager):
             return
         collection_names = collections or self.collections_to_backup or self.get_collection_names()
 
-        backup_path = os.path.join(self.backup_folder, BACKUPS_FOLDER, datetime.now().strftime(BACKUP_NAME_FORMAT))
-        os.makedirs(backup_path, exist_ok=True)
+        # Named after its start: what is written meanwhile may not be in it.
+        started = datetime.now()
+        backups_path = os.path.join(self.backup_folder, BACKUPS_FOLDER)
+        os.makedirs(backups_path, exist_ok=True)
 
-        for collection_name in collection_names:
-            collection_data = self.get_collection_data_as_dict(collection_name)
-            file_path = os.path.join(backup_path, f"{collection_name}.json")
-            with open(file_path, 'w', encoding='utf-8') as f:
-                json.dump(collection_data, f, ensure_ascii=False, indent=4)
+        # Written aside and moved in one step: a backup that stops halfway must not pass for a recent one.
+        with tempfile.TemporaryDirectory(dir=backups_path) as aside:
+            unfinished_path = os.path.join(aside, 'backup')
+            os.mkdir(unfinished_path)
+            for collection_name in collection_names:
+                with open(os.path.join(unfinished_path, f'{collection_name}.json'), 'w', encoding='utf-8') as f:
+                    json.dump(self.get_collection_data_as_dict(collection_name), f, ensure_ascii=False, indent=4)
+            backup_path = _publish(unfinished_path, backups_path, started)
 
         print(f"Backup completed at {backup_path}")
 
@@ -98,3 +104,17 @@ class BackupManager(CollectionManager):
                 print(f"Latest DB backup: {latest_backup_date}")
         else:
             self.save_collections_backup()
+
+
+def _publish(unfinished_path: str, backups_path: str, moment: datetime) -> str:
+    # The name holds no more than the second, and another backup, of another process too, can have the same one.
+    while True:
+        backup_path = os.path.join(backups_path, moment.strftime(BACKUP_NAME_FORMAT))
+        try:
+            os.rename(unfinished_path, backup_path)
+        except OSError:
+            if not os.path.isdir(backup_path):
+                raise
+            moment += timedelta(seconds=1)
+        else:
+            return backup_path
