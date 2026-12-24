@@ -72,7 +72,8 @@ class DocumentManager(CollectionManager):
                             parent_ref: DocumentReference | None = None) -> None:
         """
         Adds or updates multiple documents in a specified collection using batch operations. Every argument is checked
-        before the first write: a wrong name, value or document raises and leaves the collection as it was.
+        before the first write: a wrong name, value or document raises and leaves the collection as it was. A batch that
+        Firestore refuses raises too: the batches before it stay written and the ones after it are not sent.
 
         :param collection_name: The collection to which documents will be added.
         :param data_list: List of data dictionaries for each document.
@@ -101,7 +102,9 @@ class DocumentManager(CollectionManager):
         # Every batch is built, so every value encoded, before the first one is committed.
         batches = [self._batch(writes[i:i + MAX_BATCH_SIZE]) for i in range(0, len(writes), MAX_BATCH_SIZE)]
         for batch_number, batch in enumerate(batches, start=1):
-            _commit(batch, batch_number, verbose=verbose)
+            batch.commit()
+            if verbose:
+                print(f'Batch {batch_number} write successful.')
 
     def _batch(self, writes: list[tuple[DocumentReference, dict]]) -> WriteBatch:
         batch = self.db.batch()
@@ -218,12 +221,3 @@ def _snapshot_data(document: DocumentSnapshot, *, with_id: bool, with_subcollect
                 for sub_document in subcollection.stream()
             }
     return data
-
-
-def _commit(batch: WriteBatch, batch_number: int, *, verbose: bool) -> None:
-    try:
-        batch.commit()
-        if verbose:
-            print(f'Batch {batch_number} write successful.')
-    except Exception as e:
-        print(f'Batch {batch_number} write failed: {e}')
