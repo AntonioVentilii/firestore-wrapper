@@ -19,17 +19,17 @@ class UtilityManager(FirestoreBase):
 
     def change_field_name(self, collection_name: str, document_name: str, old_field_name: str, new_field_name: str):
         """
-        Renames a field in a specific document within a collection.
+        Renames a field in a specific document within a collection. The names are of top-level fields, dots included.
+        A field that already has the new name is overwritten; a missing one raises KeyError.
 
         :param collection_name: The name of the collection.
         :param document_name: The name of the document.
         :param old_field_name: The current name of the field.
         :param new_field_name: The new name for the field.
         """
-        doc = self.db.collection(collection_name).document(document_name)
-        data = doc.get().to_dict()
-        data[new_field_name] = data.pop(old_field_name)  # type: ignore[index, union-attr]
-        doc.update(data)  # type: ignore[arg-type]
+        doc = self._collection_ref(collection_name).document(document_name)
+        data = doc.get().to_dict() or {}
+        doc.update(_renamed(old_field_name, new_field_name, data[old_field_name]))
 
     def change_field_name_for_all_documents(self, collection_name: str, old_field_name: str, new_field_name: str,
                                             remove_old_field: bool = True):  # noqa: FBT001, FBT002
@@ -42,7 +42,7 @@ class UtilityManager(FirestoreBase):
         :param new_field_name: The new name for the field.
         :param remove_old_field: If True, the old field name is removed from the documents.
         """
-        docs = self.db.collection(collection_name).stream()
+        docs = self._collection_ref(collection_name).stream()
         for doc in docs:
             data = doc.to_dict() or {}
             if old_field_name not in data:
@@ -62,7 +62,7 @@ class UtilityManager(FirestoreBase):
         :param collection_name: The name of the collection.
         :param field_name: The name of the field to parse.
         """
-        docs = self.db.collection(collection_name).stream()
+        docs = self._collection_ref(collection_name).stream()
         for doc in docs:
             data = doc.to_dict() or {}
             if field_name not in data or isinstance(data[field_name], float):
