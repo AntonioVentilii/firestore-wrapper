@@ -77,7 +77,7 @@ The collection, document and query methods take `parent_ref` to work under a doc
 | `collections_to_backup` | The collections given to the constructor: what a backup holds unless asked otherwise |
 | `save_collections_backup` | Write each collection to `<backup_folder>/db_backup/<YYYY-MM-DD HHMMSS>/<collection>.json`; the folder appears only when every collection is in |
 | `BACKUPS_FOLDER`, `BACKUP_NAME_FORMAT` | The subfolder that holds the backups and the date format of their names |
-| `ensure_backup` | Back up when the latest backup is older than `max_days` |
+| `ensure_backup` | Back up when the latest backup is older than `max_days`; one of only some collections counts too |
 
 ## Schemas, `schema_utils`
 
