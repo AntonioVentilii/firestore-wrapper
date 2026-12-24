@@ -54,9 +54,6 @@ and line numbers change with every merge.
 - **Copy-pasted docstrings.** `DocumentManager.__init__` says it initializes the `CollectionManager`
   ([`document_manager.py`](../../firestore_wrapper/document_manager.py)), `BackupManager.__init__`
   the `FirestoreDB` ([`backup_manager.py`](../../firestore_wrapper/backup_manager.py)).
-- **Type tables written as `if`/`elif` chains.** `get_data_type_str` and `data_type_to_input_type`
-  each map Python types by hand ([`schema_utils.py`](../../firestore_wrapper/schema_utils.py)): one
-  mapping per table (rules 5 and 16).
 - **A return on one branch only.** `update_document` returns the document name when it creates the
   document and `None` otherwise
   ([`document_manager.py`](../../firestore_wrapper/document_manager.py)).
