@@ -28,7 +28,8 @@
   snapshots; `get_document_data` and `get_collection_data*` return plain dicts (`doc.to_dict()`).
 - **Progress goes to the module's logger**, `logging.getLogger(__name__)`
   ([`backup_manager.py`](../../firestore_wrapper/backup_manager.py)): `info` for what was done,
-  `warning` for something asked and not done. The app decides where it goes.
+  `warning` for something asked and not done, `exception` for the backup of the constructor when it
+  fails, since the app starts all the same. The app decides where it goes.
 - **A backup gives a JSON form to what Firestore stores and json does not know**, given by
   `_to_json` ([`backup_manager.py`](../../firestore_wrapper/backup_manager.py)): dates in ISO
   format, references by path, points as latitude and longitude, bytes in base64, vectors as lists.
