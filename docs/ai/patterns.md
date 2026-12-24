@@ -63,11 +63,11 @@ and line numbers change with every merge.
   `parent_ref.collection(name)` only builds a reference, so `add_collection` and `init_collections`
   have no effect on the server
   ([`collection_manager.py`](../../firestore_wrapper/collection_manager.py)).
-- **`UtilityManager` and `BackupManager` have no `parent_ref`.** They work only on top-level
-  collections (`change_field_name` in
-  [`utility_manager.py`](../../firestore_wrapper/utility_manager.py), `save_collections_backup` in
-  [`backup_manager.py`](../../firestore_wrapper/backup_manager.py)), so a backup leaves out every
-  subcollection.
+- **`UtilityManager` and `BackupManager` have no `parent_ref`.** The first reaches a subcollection
+  only by its path (`users/u1/items`,
+  [`utility_manager.py`](../../firestore_wrapper/utility_manager.py)); the second takes top-level
+  collections only ([`backup_manager.py`](../../firestore_wrapper/backup_manager.py)), so a backup
+  leaves out every subcollection.
 - **Boolean flag parameters** (`with_id`, `id_as_name`, `merge_if_existing`, `overwrite`, `verbose`,
   `create_if_missing`, `with_subcollections`, `remove_old_field`) switch what a method does (rule 9).
   They are public API and stay; a new method does not add one.

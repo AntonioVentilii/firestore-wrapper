@@ -16,7 +16,8 @@ new optional parameter carried across a manager's methods (`parent_ref`, `operat
    working. When it belongs on several methods (as `parent_ref` did), add it to all of them in the same
    pull request, and pass it on where one method calls another (`add_documents_batch` passes it to
    `get_document_names`).
-5. **A constructor parameter** goes through every `__init__` on the mixin chain, by keyword
+5. **A constructor parameter** goes through every `__init__` from `FirestoreDB` to the class that uses
+   it, by keyword
    ([`structure.md`](../structure.md#the-mixin-chain)).
 6. **Test it** with `recorded_database` ([`testing.md`](../testing.md)), and import the package.
 7. **Update the docs:** the method in [`reusability.md`](../reusability.md); the root `README.md` when

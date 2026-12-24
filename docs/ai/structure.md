@@ -43,5 +43,6 @@ schema_utils -> schema (no import from this package)
 ```
 
 A manager never imports `core`, and `firestore_base` imports only Google's packages. A manager may
-call a method of another one through `self` only when that one is a base of it (`DocumentManager`
-uses `CollectionManager`'s, `BackupManager` uses `get_collection_data_as_dict`).
+call a method of another one through `self` only when that one is a base of it (`BackupManager`
+uses `get_collection_names` and `get_collection_data_as_dict` of `CollectionManager`; `DocumentManager`
+inherits from it too and uses none of its methods).

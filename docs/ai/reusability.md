@@ -4,8 +4,8 @@ Everything the package already offers. Search here, then in the code, before wri
 helper (rule 4 of the standard); add a line here when you add something others could use.
 
 The collection, document and query methods take `parent_ref` to work under a document
-([`patterns.md`](./patterns.md)); the `UtilityManager` and `BackupManager` ones work on top-level
-collections only.
+([`patterns.md`](./patterns.md)); the `UtilityManager` ones reach a subcollection by its path
+(`users/u1/items`) and a backup takes top-level collections only.
 
 ## Client
 

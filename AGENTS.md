@@ -20,11 +20,12 @@ Things that are not obvious from the code:
   them: keep the old one working, or say so in the pull request.
 - **`FirestoreDB` is built from mixins** that chain their `__init__` with `super()` and keyword
   arguments ([`structure.md`](./docs/ai/structure.md)). A new constructor parameter goes through every
-  class on that chain.
+  class from `FirestoreDB` to the one that uses it.
 - **The collection, document and query methods work on the database root or under a document.** They take
   `parent_ref: DocumentReference = None`, the database root when it is not given, so the same call
   reaches a subcollection ([`patterns.md`](./docs/ai/patterns.md)). `UtilityManager` and `BackupManager`
-  take none: they work on top-level collections only.
+  take none: the first reaches a subcollection by its path (`users/u1/items`), a backup takes top-level
+  collections only.
 - **A `backup_folder` can make the constructor read the database.** `BackupManager.__init__` calls
   `ensure_backup()` (`BackupManager.__init__` in [`backup_manager.py`](./firestore_wrapper/backup_manager.py)): with no backup
   from the last week it reads the collections and writes a new one, otherwise it only looks at the folder.
