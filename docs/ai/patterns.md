@@ -26,6 +26,10 @@
   [`document_manager.py`](../../firestore_wrapper/document_manager.py)).
 - **Snapshots or dicts, said in the name.** `get_document` and `get_collection` return Firestore
   snapshots; `get_document_data` and `get_collection_data*` return plain dicts (`doc.to_dict()`).
+- **A backup gives a JSON form to what Firestore stores and json does not know**, given by
+  `_to_json` ([`backup_manager.py`](../../firestore_wrapper/backup_manager.py)): dates in ISO
+  format, references by path, points as latitude and longitude, bytes in base64, vectors as lists.
+  Any other type raises.
 - **A migration writes only the field it changes**, in one `update` per document, so what others
   change meanwhile stays. The field names go through `_field_key`
   ([`utility_manager.py`](../../firestore_wrapper/utility_manager.py)), since `update` reads a plain

@@ -1,15 +1,37 @@
 from __future__ import annotations
 
+import base64
 import json
 import os
 import tempfile
 from datetime import datetime, timedelta
+from typing import Sequence
+
+from google.cloud.firestore_v1 import DocumentReference, GeoPoint
 
 from .collection_manager import CollectionManager
 
 # Backups made by earlier versions are found by these two: changing one hides them.
 BACKUPS_FOLDER = 'db_backup'
 BACKUP_NAME_FORMAT = '%Y-%m-%d %H%M%S'
+
+
+def _to_json(value: object) -> object:
+    """
+    The JSON form of the Firestore values json does not know.
+    """
+    if isinstance(value, datetime):
+        return value.isoformat()
+    if isinstance(value, DocumentReference):
+        return value.path
+    if isinstance(value, GeoPoint):
+        return {'latitude': value.latitude, 'longitude': value.longitude}
+    if isinstance(value, bytes):
+        return base64.b64encode(value).decode('ascii')
+    # A vector, which is a Sequence: its class is missing from the oldest google-cloud-firestore the library accepts.
+    if isinstance(value, Sequence):
+        return list(value)
+    raise TypeError(f'A backup cannot hold a value of type {type(value).__name__}')
 
 
 class BackupManager(CollectionManager):
@@ -64,7 +86,13 @@ class BackupManager(CollectionManager):
             os.mkdir(unfinished_path)
             for collection_name in collection_names:
                 with open(os.path.join(unfinished_path, f'{collection_name}.json'), 'w', encoding='utf-8') as f:
-                    json.dump(self.get_collection_data_as_dict(collection_name), f, ensure_ascii=False, indent=4)
+                    json.dump(
+                        self.get_collection_data_as_dict(collection_name),
+                        f,
+                        ensure_ascii=False,
+                        indent=4,
+                        default=_to_json,
+                    )
             backup_path = _publish(unfinished_path, backups_path, started)
 
         print(f"Backup completed at {backup_path}")
