@@ -89,14 +89,14 @@ class CollectionManager(FirestoreBase):
         Retrieves data for all documents in a specified collection.
 
         :param collection_name: The name of the collection.
-        :param with_id: If True, includes each document's ID with its data.
+        :param with_id: If True, includes each document's ID with its data, as 'id': a field with that name gives way.
         :param parent_ref: Optional reference of the document that holds the collection.
 
         :return: A list of dictionaries, each containing data for a document in the collection.
         """
         collection = self._collection_ref(collection_name, parent_ref).stream()
         if with_id:
-            return [{'id': doc.id, **(doc.to_dict() or {})} for doc in collection]
+            return [{**(doc.to_dict() or {}), 'id': doc.id} for doc in collection]
         return [doc.to_dict() or {} for doc in collection]
 
     def get_collection_data_as_dict(self, collection_name: str, parent_ref: DocumentReference | None = None) -> dict:

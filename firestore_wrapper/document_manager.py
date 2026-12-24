@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import Counter
 from typing import Callable, Sequence
 
 from google.cloud.firestore_v1 import DocumentReference, DocumentSnapshot, WriteBatch
@@ -62,11 +63,13 @@ class DocumentManager(CollectionManager):
                             parent_ref: DocumentReference | None = None) -> None:
         """
         Adds or updates multiple documents in a specified collection using batch operations. Every argument is checked
-        before the first write: a wrong name, value or document raises and leaves the collection as it was.
+        before the first write: a wrong name, value or document raises and leaves the collection as it was. A batch that
+        Firestore refuses raises too: the batches before it stay written and the ones after it are not sent.
 
         :param collection_name: The collection to which documents will be added.
         :param data_list: List of data dictionaries for each document.
-        :param document_names: Optional list of names for each document. Must match the length of data_list if provided.
+        :param document_names: Optional list of names for each document. Must match the length of data_list if provided,
+            with no name given twice.
         :param validator: Optional callable to validate each document's data.
         :param overwrite: If True, existing documents will be overwritten. If False, they will be ignored.
         :param verbose: If True, print additional information during the operation.
@@ -79,6 +82,9 @@ class DocumentManager(CollectionManager):
             for data in data_list:
                 validator(data)
         doc_refs = [self.create_doc_ref(collection_name, name, parent_ref=parent_ref) for name in names]
+        repeated = [name for name, times in Counter(name for name in names if name).items() if times > 1]
+        if repeated:
+            raise ValueError(f'document_names has the same name more than once: {repeated}')
 
         taken = set() if overwrite else self._existing([doc_ref for doc_ref, name in zip(doc_refs, names) if name])
         writes = []
@@ -91,7 +97,9 @@ class DocumentManager(CollectionManager):
         # Every batch is built, so every value encoded, before the first one is committed.
         batches = [self._batch(writes[i:i + MAX_BATCH_SIZE]) for i in range(0, len(writes), MAX_BATCH_SIZE)]
         for batch_number, batch in enumerate(batches, start=1):
-            _commit(batch, batch_number, verbose=verbose)
+            batch.commit()
+            if verbose:
+                print(f'Batch {batch_number} write successful.')
 
     def _batch(self, writes: list[tuple[DocumentReference, dict]]) -> WriteBatch:
         batch = self.db.batch()
@@ -131,7 +139,7 @@ class DocumentManager(CollectionManager):
         return self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref).get()
 
     def update_document(self, collection_name: str, document_name: str, data: dict, validator: Validator | None = None,  # noqa: PLR0913
-                        create_if_missing: bool = False, parent_ref: DocumentReference | None = None) -> str | None:  # noqa: FBT001, FBT002
+                        create_if_missing: bool = False, parent_ref: DocumentReference | None = None) -> str:  # noqa: FBT001, FBT002
         """
         Updates a document in a specified collection. A field given is replaced whole, and a dotted name reaches a
         nested field. With create_if_missing the data is merged instead: a map is merged key by key, and a dot is part
@@ -144,7 +152,7 @@ class DocumentManager(CollectionManager):
         :param create_if_missing: If True, create the document if it does not exist.
         :param parent_ref: Optional parent document reference.
 
-        :return: The name of the document with create_if_missing, None without.
+        :return: The name of the document.
         """
         if create_if_missing:
             return self.add_document(collection_name, data, document_name, validator=validator, merge_if_existing=True,
@@ -152,7 +160,7 @@ class DocumentManager(CollectionManager):
         if validator:
             validator(data)
         self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref).update(data)
-        return None
+        return document_name
 
     def delete_document(self, collection_name: str, document_name: str,
                         parent_ref: DocumentReference | None = None) -> None:
@@ -184,7 +192,8 @@ class DocumentManager(CollectionManager):
 
         :param collection_name: The name of the collection.
         :param document_name: The name of the document.
-        :param with_id: If True, includes the document's ID in the returned dictionary.
+        :param with_id: If True, includes the document's ID in the returned dictionary, as 'id': a field with that name
+            gives way, and it gives way to a subcollection with that name.
         :param parent_ref: Optional parent document reference.
         :param with_subcollections: If True, includes data for all subcollections, each under its name: a field with the
             same name gives way.
@@ -208,12 +217,3 @@ def _snapshot_data(document: DocumentSnapshot, *, with_id: bool, with_subcollect
                 for sub_document in subcollection.stream()
             }
     return data
-
-
-def _commit(batch: WriteBatch, batch_number: int, *, verbose: bool) -> None:
-    try:
-        batch.commit()
-        if verbose:
-            print(f'Batch {batch_number} write successful.')
-    except Exception as e:
-        print(f'Batch {batch_number} write failed: {e}')

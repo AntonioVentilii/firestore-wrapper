@@ -62,8 +62,9 @@ class UpdatingADocument(unittest.TestCase):
         self.db, self.api = recorded_database(self)
 
     def test_a_field_given_is_replaced_and_a_dot_reaches_a_nested_one(self):
-        self.db.update_document('users', 'u1', {'address': {'city': 'Pisa'}, 'work.city': 'Lucca'})
+        name = self.db.update_document('users', 'u1', {'address': {'city': 'Pisa'}, 'work.city': 'Lucca'})
 
+        self.assertEqual(name, 'u1')
         fields = {'address': {'city': 'Pisa'}, 'work': {'city': 'Lucca'}}
         self.assertEqual(commits(self.api), [[('users/u1', ['address', 'work.city'], fields)]])
 
