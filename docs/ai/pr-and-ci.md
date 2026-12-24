@@ -25,8 +25,8 @@ no line starts with `Test:` or `Fix:`.
 
 - [`ci.yml`](../../.github/workflows/ci.yml), on every pull request and on pushes to `main`: the quality
   gate below. Its token can only read the repository.
-- [`publish-to-pypi.yml`](../../.github/workflows/publish-to-pypi.yml): on a `v*` tag it builds the
-  package and uploads it to PyPI.
+- [`publish-to-pypi.yml`](../../.github/workflows/publish-to-pypi.yml): on a `v*` tag it checks that
+  the tag is the version of `setup.py`, runs the tests, builds the package and uploads it to PyPI.
 
 ## The quality gate
 
