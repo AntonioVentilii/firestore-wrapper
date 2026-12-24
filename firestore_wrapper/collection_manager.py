@@ -70,7 +70,8 @@ class CollectionManager(FirestoreBase):
 
         :return: The number of documents in the specified collection.
         """
-        return len(self._collection_ref(collection_name, parent_ref).get())
+        ((count,),) = self._collection_ref(collection_name, parent_ref).count().get()
+        return int(count.value)
 
     def get_collection_names(self, parent_ref: DocumentReference = None) -> list[str]:
         """

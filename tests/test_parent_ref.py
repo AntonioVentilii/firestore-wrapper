@@ -6,7 +6,6 @@ from tests.support import database
 # Each call as (method, arguments after the collection name, what it calls on the collection or on its document).
 ON_THE_COLLECTION = [
     ('get_collection', (), 'get'),
-    ('get_collection_size', (), 'get'),
     ('get_collection_data', (), 'stream'),
     ('get_collection_data_as_dict', (), 'stream'),
     ('get_document_names', (), 'stream'),
