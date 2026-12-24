@@ -3,7 +3,7 @@ from setuptools import find_packages, setup
 setup(
     name='firestore_wrapper',
     version='0.3.4',
-    packages=find_packages(),
+    packages=find_packages(include=['firestore_wrapper']),
     description='A custom wrapper for Google Firestore.',
     long_description=open('README.md').read(),
     long_description_content_type='text/markdown',
