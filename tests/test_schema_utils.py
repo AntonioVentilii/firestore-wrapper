@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 
 from schema import And, Literal, Optional, Schema
 
@@ -7,12 +8,23 @@ from firestore_wrapper.schema_utils import (
     extract_data_type,
     get_data_type_str,
     get_schema_keys,
+    validate_data,
 )
 
 
 class EqualToAnything:
     def __eq__(self, other):
         return True
+
+
+class ValidatingData(unittest.TestCase):
+    def test_the_result_is_returned_and_printed(self):
+        schema = Schema({'age': int})
+        for data, valid, said in (({'age': 40}, True, 'Data is valid.'), ({'age': 'x'}, False, 'Data is invalid:')):
+            with self.subTest(data=data), mock.patch('builtins.print') as shown:
+                self.assertIs(validate_data(data, schema), valid)
+
+                self.assertEqual(shown.call_args[0][0], said)
 
 
 class SchemaKeys(unittest.TestCase):
