@@ -14,8 +14,8 @@ new optional parameter carried across a manager's methods (`parent_ref`, `operat
 4. **A new optional parameter on an existing method goes at the end** of the signature, after
    `parent_ref` too, with a default that keeps today's behaviour, so every caller and subclass keeps
    working. When it belongs on several methods (as `parent_ref` did), add it to all of them in the same
-   pull request, and pass it on where one method calls another (`add_documents_batch` passes it to
-   `get_document_names`).
+   pull request, and pass it on where one method calls another (`update_document` passes it to
+   `add_document`).
 5. **A constructor parameter** goes through every `__init__` from `FirestoreDB` to the class that uses
    it, by keyword
    ([`structure.md`](../structure.md#the-mixin-chain)).

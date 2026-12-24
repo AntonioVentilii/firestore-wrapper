@@ -69,6 +69,18 @@ class AddDocumentsBatch(unittest.TestCase):
 
                 self.assertEqual(commits(self.api), [])
 
+    def test_only_the_names_given_are_read_and_only_when_they_matter(self):
+        self.db.add_documents_batch('users', [{'n': 1}, {'n': 2}])
+        self.db.add_documents_batch('users', [{'n': 1}], ['u1'], overwrite=True)
+        self.api.batch_get_documents.assert_not_called()
+
+        self.db.add_documents_batch('users', [{'n': 1}], ['u2'])
+
+        (call,) = self.api.batch_get_documents.call_args_list
+        self.assertEqual([name.split('/')[-1] for name in call[1]['request']['documents']], ['u2'])
+        self.assertEqual(list(call[1]['request']['mask'].field_paths), [])
+        self.api.run_query.assert_not_called()
+
     def test_a_name_with_slashes_is_a_document_further_down(self):
         self.db.add_documents_batch('users', [{'n': 1}, {'n': 2}], ['u1', 'a/b/u1'])
 
@@ -79,6 +91,16 @@ class AddDocumentsBatch(unittest.TestCase):
             self.db.add_documents_batch('users', [{'n': 1}, {'n': 2}], ['u1', 'u2'])
 
         shown.assert_not_called()
+
+    def test_a_name_is_looked_up_however_many_come_before_it(self):
+        db, api = recorded_database(self, {'users/n500': {'n': 0}})
+
+        db.add_documents_batch('users', [{'n': n} for n in range(501)], [f'n{n}' for n in range(501)])
+
+        ((*written,),) = commits(api)
+        self.assertEqual([path for path, _, _ in written], [f'users/n{n}' for n in range(500)])
+        asked = [len(call[1]['request']['documents']) for call in api.batch_get_documents.call_args_list]
+        self.assertEqual(asked, [500, 1])
 
     def test_verbose_says_what_was_skipped_and_written(self):
         with mock.patch('builtins.print') as shown:
