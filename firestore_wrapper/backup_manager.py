@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import contextlib
 import json
+import logging
 import os
 import tempfile
 from datetime import datetime, timedelta
@@ -15,6 +16,8 @@ from .collection_manager import CollectionManager
 # Backups made by earlier versions are found by these two: changing one hides them.
 BACKUPS_FOLDER = 'db_backup'
 BACKUP_NAME_FORMAT = '%Y-%m-%d %H%M%S'
+
+logger = logging.getLogger(__name__)
 
 
 def _to_json(value: object) -> object:
@@ -69,7 +72,7 @@ class BackupManager(CollectionManager):
             constructor, or every collection of the database.
         """
         if not self.backup_folder:
-            print('Property backup_folder must be provided to save backup. Nothing will be done.')
+            logger.warning('No backup: this object has no backup_folder.')
             return
         collection_names = collections or self.collections_to_backup or self.get_collection_names()
 
@@ -93,23 +96,21 @@ class BackupManager(CollectionManager):
                     )
             backup_path = _publish(unfinished_path, backups_path, started)
 
-        print(f"Backup completed at {backup_path}")
+        logger.info('Backup completed at %s', backup_path)
 
     def ensure_backup(self, max_days: int = 7):
         """
         Ensures that a backup is taken if the latest backup is older than the specified number of days. If no backup
-        exists, or the latest backup is too old, a new backup is created.
+        exists, or the latest backup is too old, a new backup is created. Without a backup folder it does nothing.
 
         :param max_days: The maximum number of days that can elapse before a new backup is required.
         """
         if not self.backup_folder:
-            print('Property backup_folder must be provided to save backup. Nothing will be done.')
             return
 
         latest_backup = _latest_backup(os.path.join(self.backup_folder, BACKUPS_FOLDER))
         if latest_backup and datetime.now() - latest_backup <= timedelta(days=max_days):
-            print('A recent DB backup already exists. No new backup needed.')
-            print(f'Latest DB backup: {latest_backup}')
+            logger.info('No new backup needed: the latest is of %s', latest_backup)
             return
         self.save_collections_backup()
 
