@@ -22,7 +22,8 @@ CI runs them on the oldest Python the library promises and on the newest ([`pr-a
   `FirestoreDB`.
 - `schema_utils.py` is pure: test it with real `schema.Schema` objects, no mock
   ([`tests/test_schema_utils.py`](../../tests/test_schema_utils.py)).
-- Backups have no test yet: use a temporary folder (`tempfile.TemporaryDirectory`) as `backup_folder`.
+- Backups: a temporary folder (`tempfile.TemporaryDirectory`) as `backup_folder`
+  ([`tests/test_backup_manager.py`](../../tests/test_backup_manager.py)).
 - No new test dependency without Antonio's approval.
 
 ## By hand
