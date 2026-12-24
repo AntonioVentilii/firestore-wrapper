@@ -11,7 +11,7 @@ setup(
     author_email='antonioventilii@gmail.com',
     license='MIT',
     install_requires=[
-        'google-cloud-firestore>=2.5.0',
+        'google-cloud-firestore>=2.12.0',
         'schema',
     ],
     classifiers=[
