@@ -29,6 +29,12 @@ class ReadingACollection(unittest.TestCase):
     def test_with_id_puts_the_name_in_the_data(self):
         self.assertEqual(self.db.get_collection_data('others', with_id=True), [{'id': 'o1', 'name': 'jar'}])
 
+    def test_with_id_the_name_wins_over_a_field_called_id(self):
+        db, _ = recorded_database(self, {'users/u1': {'id': 7}})
+
+        self.assertEqual(db.get_collection_data('users', with_id=True), [{'id': 'u1'}])
+        self.assertEqual(db.get_document_data('users', 'u1', with_id=True), {'id': 'u1'})
+
     def test_the_names_of_its_documents(self):
         self.assertEqual(self.db.get_document_names('users'), ['u1', 'u2'])
 

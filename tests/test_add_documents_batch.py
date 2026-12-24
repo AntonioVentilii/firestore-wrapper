@@ -61,6 +61,7 @@ class AddDocumentsBatch(unittest.TestCase):
             'too few names': (good, names[:-1], {}, ValueError),
             'too many names': (good, [*names, 'one more'], {}, ValueError),
             'no name at all': (good, [], {}, ValueError),
+            'the same name twice': (good, [*names[:-1], 'n0'], {'overwrite': True}, ValueError),
         }
         for case, (data, document_names, options, error) in cases.items():
             with self.subTest(case):
@@ -68,6 +69,15 @@ class AddDocumentsBatch(unittest.TestCase):
                     self.db.add_documents_batch('users', data, document_names, **options)
 
                 self.assertEqual(commits(self.api), [])
+
+    def test_a_batch_that_fails_raises_and_stops_the_ones_after_it(self):
+        written = self.api.commit.return_value
+        self.api.commit.side_effect = [written, ConnectionError('lost'), written]
+
+        with self.assertRaisesRegex(ConnectionError, 'lost'):
+            self.db.add_documents_batch('users', [{'n': n} for n in range(1001)])
+
+        self.assertEqual([len(commit) for commit in commits(self.api)], [500, 500])
 
     def test_only_the_names_given_are_read_and_only_when_they_matter(self):
         self.db.add_documents_batch('users', [{'n': 1}, {'n': 2}])

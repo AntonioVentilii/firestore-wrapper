@@ -12,7 +12,7 @@ The collection, document and query methods take `parent_ref` to work under a doc
 | Name | Where | What |
 | ---- | ----- | ---- |
 | `FirestoreDB` | [`core.py`](../../firestore_wrapper/core.py) | The one class users build; every method below |
-| `self.db` | [`firestore_base.py`](../../firestore_wrapper/firestore_base.py) | The `google.cloud.firestore.Client` |
+| `self.db` | [`firestore_base.py`](../../firestore_wrapper/firestore_base.py) | The `google.cloud.firestore.Client`, on the project of the credentials file |
 | `self._collection_ref` | [`firestore_base.py`](../../firestore_wrapper/firestore_base.py) | A collection of the database or, with `parent_ref`, of a document; for the managers' own use |
 | `self.credentials` | [`firestore_base.py`](../../firestore_wrapper/firestore_base.py) | The service account credentials read from `credentials_path` |
 
@@ -77,7 +77,7 @@ The collection, document and query methods take `parent_ref` to work under a doc
 | `collections_to_backup` | The collections given to the constructor: what a backup holds unless asked otherwise |
 | `save_collections_backup` | Write each collection to `<backup_folder>/db_backup/<YYYY-MM-DD HHMMSS>/<collection>.json`; the folder appears only when every collection is in |
 | `BACKUPS_FOLDER`, `BACKUP_NAME_FORMAT` | The subfolder that holds the backups and the date format of their names |
-| `ensure_backup` | Back up when the latest backup is older than `max_days` |
+| `ensure_backup` | Back up when the latest backup is older than `max_days`; one of only some collections counts too, so each set of collections, and each database, needs its own `backup_folder` |
 
 ## Schemas, `schema_utils`
 
@@ -86,7 +86,7 @@ by `__init__.py`, imported as `firestore_wrapper.schema_utils`.
 
 | Name | What |
 | ---- | ---- |
-| `validate_data` | Validate a dict against a `Schema` (prints the result: "Errors swallowed" in `patterns.md`) |
+| `validate_data` | Validate a dict against a `Schema` (prints the result and returns it as a `bool`) |
 | `get_schema_keys` | A `KeyInfo` for each key of a `Schema` |
 | `KeyInfo` | A key's name, `value`, `required`, `data_type`, `is_float`, `data_type_str`, `input_type` |
 | `INPUT_TYPES` | The known data types, each with its HTML input type |
