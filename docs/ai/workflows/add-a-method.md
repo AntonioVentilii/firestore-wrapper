@@ -8,9 +8,9 @@ new optional parameter carried across a manager's methods (`parent_ref`, `operat
 2. **Pick the manager** that owns the concern ([`structure.md`](../structure.md#where-new-code-goes)).
    Never `core.py`.
 3. **Write it the way its neighbours are written** ([`patterns.md`](../patterns.md)): `parent_ref`
-   last with `parent_ref or self.db`, a `validator` on writes that take data, `ValueError` for wrong
-   arguments before any write, a reST docstring, snapshots or dicts as the name says. No boolean flag
-   that switches behaviour: two methods instead.
+   last and resolved by `_collection_ref` or `create_doc_ref`, a `validator` on writes that take
+   data, `ValueError` for wrong arguments before any write, a reST docstring, snapshots or dicts as
+   the name says. No boolean flag that switches behaviour: two methods instead.
 4. **A new optional parameter on an existing method goes at the end** of the signature, after
    `parent_ref` too, with a default that keeps today's behaviour, so every caller and subclass keeps
    working. When it belongs on several methods (as `parent_ref` did), add it to all of them in the same

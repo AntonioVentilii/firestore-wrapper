@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from google.cloud import firestore
+from google.cloud.firestore_v1 import CollectionReference, DocumentReference
 from google.oauth2 import service_account
 
 
@@ -15,3 +16,9 @@ class FirestoreBase:
         """
         self.credentials = service_account.Credentials.from_service_account_file(credentials_path)
         self.db = firestore.Client(credentials=self.credentials, database=database)
+
+    def _collection_ref(self, collection_name: str, parent_ref: DocumentReference = None) -> CollectionReference:
+        """
+        A collection of the database, or of a document when parent_ref is given.
+        """
+        return (parent_ref or self.db).collection(collection_name)

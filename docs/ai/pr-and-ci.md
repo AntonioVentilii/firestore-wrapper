@@ -38,7 +38,7 @@ which fails unless every other job succeeded: a new job goes in its `needs`.
 | `lint` | pyflakes and pycodestyle, the size and nesting of functions, boolean flags, commented-out code; the dash rule | [`ruff.toml`](../../ruff.toml), [`check-dashes.sh`](../../.github/scripts/check-dashes.sh) |
 | `types` | mypy on the package | [`mypy.ini`](../../mypy.ini) |
 | `size` | the length of each Python file, duplicated code | [`check-file-length.sh`](../../.github/scripts/check-file-length.sh), [`.jscpd.json`](../../.jscpd.json) |
-| `unit-tests` | the tests, on the oldest and the newest Python they pass on | [`ci.yml`](../../.github/workflows/ci.yml) |
+| `unit-tests` | the tests, on the oldest Python the library promises and the newest | [`ci.yml`](../../.github/workflows/ci.yml) |
 | `unit-tests-oldest-firestore` | the tests, on the oldest `google-cloud-firestore` the library accepts | [`setup.py`](../../setup.py) |
 
 A `# noqa: ...` or a `# type: ignore[...]` on a line is that line's baseline: the code that was over a
