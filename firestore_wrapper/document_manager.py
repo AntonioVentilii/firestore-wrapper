@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import Counter
 from typing import Callable, Sequence
 
 from google.cloud.firestore_v1 import DocumentReference, DocumentSnapshot, WriteBatch
@@ -76,7 +77,8 @@ class DocumentManager(CollectionManager):
 
         :param collection_name: The collection to which documents will be added.
         :param data_list: List of data dictionaries for each document.
-        :param document_names: Optional list of names for each document. Must match the length of data_list if provided.
+        :param document_names: Optional list of names for each document. Must match the length of data_list if provided,
+            with no name given twice.
         :param validator: Optional callable to validate each document's data.
         :param overwrite: If True, existing documents will be overwritten. If False, they will be ignored.
         :param verbose: If True, print additional information during the operation.
@@ -89,6 +91,9 @@ class DocumentManager(CollectionManager):
             for data in data_list:
                 validator(data)
         doc_refs = [self.create_doc_ref(collection_name, name, parent_ref=parent_ref) for name in names]
+        repeated = [name for name, times in Counter(name for name in names if name).items() if times > 1]
+        if repeated:
+            raise ValueError(f'document_names has the same name more than once: {repeated}')
 
         taken = set() if overwrite else self._existing([doc_ref for doc_ref, name in zip(doc_refs, names) if name])
         writes = []
