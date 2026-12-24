@@ -10,7 +10,7 @@ from .firestore_base import FirestoreBase
 
 class QueryManager(FirestoreBase):
 
-    def __init__(self, credentials_path: str, database: str = None):
+    def __init__(self, credentials_path: str, database: str | None = None):
         """
         Initializes the QueryManager instance.
 
@@ -19,9 +19,9 @@ class QueryManager(FirestoreBase):
         """
         super().__init__(credentials_path=credentials_path, database=database)
 
-    def get_collection_document_by_field(self, collection_name: str, field_name: str, field_value: str,
+    def get_collection_document_by_field(self, collection_name: str, field_name: str, field_value: object,
                                          operator: str = '==',
-                                         parent_ref: DocumentReference = None) -> Iterator[DocumentSnapshot]:
+                                         parent_ref: DocumentReference | None = None) -> Iterator[DocumentSnapshot]:
         """
         Retrieves documents from a collection where the field matches a value using the specified operator.
 
@@ -37,8 +37,8 @@ class QueryManager(FirestoreBase):
         field_filter = FieldFilter(field_name, operator, field_value)
         return self._collection_ref(collection_name, parent_ref).where(filter=field_filter).stream()
 
-    def get_collection_data_by_field(self, collection_name: str, field_name: str, field_value: str,
-                                     operator: str = '==', parent_ref: DocumentReference = None) -> list[dict]:
+    def get_collection_data_by_field(self, collection_name: str, field_name: str, field_value: object,
+                                     operator: str = '==', parent_ref: DocumentReference | None = None) -> list[dict]:
         """
         Retrieves data for documents from a collection where the field matches a value using the specified operator.
 

@@ -3,8 +3,8 @@
 ## The ones to follow
 
 - **The parent is resolved in one place.** A collection, document or query method takes
-  `parent_ref: DocumentReference = None`, last in the signature (in `get_document_data` it comes
-  before `with_subcollections`, which was added later), and reaches a collection with
+  `parent_ref: DocumentReference | None = None`, last in the signature (in `get_document_data` it
+  comes before `with_subcollections`, which was added later), and reaches a collection with
   `self._collection_ref(collection_name, parent_ref)`
   ([`firestore_base.py`](../../firestore_wrapper/firestore_base.py)) and a document with
   `self.create_doc_ref(...)` ([`document_manager.py`](../../firestore_wrapper/document_manager.py)).
@@ -18,8 +18,8 @@
 - **Wrong arguments raise `ValueError`** before anything is written (`add_document` in
   [`document_manager.py`](../../firestore_wrapper/document_manager.py)).
 - **Validation is the caller's callable.** `add_document`, `add_documents_batch` and
-  `update_document` take `validator: Validator = None` (`Callable[[dict], None]`, `Validator` in
-  [`document_manager.py`](../../firestore_wrapper/document_manager.py)) and call it on the data
+  `update_document` take `validator: Validator | None = None` (`Callable[[dict], None]`, `Validator`
+  in [`document_manager.py`](../../firestore_wrapper/document_manager.py)) and call it on the data
   before writing; the validator raises when the data is wrong. `add_data` is the write without one.
 - **Batches of at most `MAX_BATCH_SIZE` writes**, all built before the first is committed, so a
   wrong argument writes nothing (`add_documents_batch` in

@@ -7,7 +7,7 @@ from google.oauth2 import service_account
 
 class FirestoreBase:
 
-    def __init__(self, credentials_path: str, database: str = None):
+    def __init__(self, credentials_path: str, database: str | None = None):
         """
         Initializes the FirestoreBase instance.
 
@@ -17,7 +17,7 @@ class FirestoreBase:
         self.credentials = service_account.Credentials.from_service_account_file(credentials_path)
         self.db = firestore.Client(credentials=self.credentials, database=database)
 
-    def _collection_ref(self, collection_name: str, parent_ref: DocumentReference = None) -> CollectionReference:
+    def _collection_ref(self, collection_name: str, parent_ref: DocumentReference | None = None) -> CollectionReference:
         """
         A collection of the database, or of a document when parent_ref is given.
         """

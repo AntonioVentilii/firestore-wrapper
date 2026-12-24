@@ -8,7 +8,7 @@ from .firestore_base import FirestoreBase
 
 class UtilityManager(FirestoreBase):
 
-    def __init__(self, credentials_path: str, database: str = None):
+    def __init__(self, credentials_path: str, database: str | None = None):
         """
         Initializes the UtilityManager instance.
 
@@ -17,7 +17,8 @@ class UtilityManager(FirestoreBase):
         """
         super().__init__(credentials_path=credentials_path, database=database)
 
-    def change_field_name(self, collection_name: str, document_name: str, old_field_name: str, new_field_name: str):
+    def change_field_name(self, collection_name: str, document_name: str, old_field_name: str,
+                          new_field_name: str) -> None:
         """
         Renames a field in a specific document within a collection. The names are of top-level fields, dots included.
         A field that already has the new name is overwritten; a missing one raises KeyError.
@@ -32,7 +33,7 @@ class UtilityManager(FirestoreBase):
         doc.update(_renamed(old_field_name, new_field_name, data[old_field_name]))
 
     def change_field_name_for_all_documents(self, collection_name: str, old_field_name: str, new_field_name: str,
-                                            remove_old_field: bool = True):  # noqa: FBT001, FBT002
+                                            remove_old_field: bool = True) -> None:  # noqa: FBT001, FBT002
         """
         Renames a field for all documents in a specified collection. The names are of top-level fields, dots included.
         A field that already has the new name is overwritten; documents without the old one are skipped.
@@ -52,7 +53,7 @@ class UtilityManager(FirestoreBase):
             else:
                 doc.reference.update({_field_key(new_field_name): value})
 
-    def parse_field_from_string_to_float_for_all_documents(self, collection_name: str, field_name: str):
+    def parse_field_from_string_to_float_for_all_documents(self, collection_name: str, field_name: str) -> None:
         """
         Parses a specified field from string to float for all documents in a collection. Documents without the field, or
         where it is a float already, are skipped. When float() cannot read a value it raises: the documents before it

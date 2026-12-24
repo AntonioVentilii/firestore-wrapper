@@ -7,7 +7,7 @@ from .firestore_base import FirestoreBase
 
 class CollectionManager(FirestoreBase):
 
-    def __init__(self, credentials_path: str, database: str = None, collections: list[str] = None):
+    def __init__(self, credentials_path: str, database: str | None = None, collections: list[str] | None = None):
         """
         Initializes the CollectionManager instance.
 
@@ -19,7 +19,7 @@ class CollectionManager(FirestoreBase):
         if collections:
             self.init_collections(collections)
 
-    def add_collection(self, collection_name: str, parent_ref: DocumentReference = None):
+    def add_collection(self, collection_name: str, parent_ref: DocumentReference | None = None) -> None:
         """
         Builds the reference of a collection. Nothing is written: Firestore creates a collection with its first
         document.
@@ -29,7 +29,7 @@ class CollectionManager(FirestoreBase):
         """
         self._collection_ref(collection_name, parent_ref)
 
-    def init_collections(self, collections: list[str], parent_ref: DocumentReference = None):
+    def init_collections(self, collections: list[str], parent_ref: DocumentReference | None = None) -> None:
         """
         Calls add_collection for each name. Nothing is written.
 
@@ -39,7 +39,8 @@ class CollectionManager(FirestoreBase):
         for collection in collections:
             self.add_collection(collection, parent_ref=parent_ref)
 
-    def get_collection(self, collection_name: str, parent_ref: DocumentReference = None) -> list[DocumentSnapshot]:
+    def get_collection(self, collection_name: str,
+                       parent_ref: DocumentReference | None = None) -> list[DocumentSnapshot]:
         """
         Retrieves all documents from a specified collection.
 
@@ -50,7 +51,7 @@ class CollectionManager(FirestoreBase):
         """
         return self._collection_ref(collection_name, parent_ref).get()
 
-    def delete_collection(self, collection_name: str, parent_ref: DocumentReference = None):
+    def delete_collection(self, collection_name: str, parent_ref: DocumentReference | None = None) -> None:
         """
         Deletes every document of a collection. The subcollections of those documents stay.
 
@@ -60,7 +61,7 @@ class CollectionManager(FirestoreBase):
         for doc in self._collection_ref(collection_name, parent_ref).stream():
             doc.reference.delete()
 
-    def get_collection_size(self, collection_name: str, parent_ref: DocumentReference = None) -> int:
+    def get_collection_size(self, collection_name: str, parent_ref: DocumentReference | None = None) -> int:
         """
         Returns the number of documents in a collection.
 
@@ -72,7 +73,7 @@ class CollectionManager(FirestoreBase):
         ((count,),) = self._collection_ref(collection_name, parent_ref).count().get()
         return int(count.value)
 
-    def get_collection_names(self, parent_ref: DocumentReference = None) -> list[str]:
+    def get_collection_names(self, parent_ref: DocumentReference | None = None) -> list[str]:
         """
         Retrieves the names of the collections of the database, or of a document.
 
@@ -83,7 +84,7 @@ class CollectionManager(FirestoreBase):
         return [collection.id for collection in (parent_ref or self.db).collections()]
 
     def get_collection_data(self, collection_name: str, with_id: bool = False,  # noqa: FBT001, FBT002
-                            parent_ref: DocumentReference = None) -> list[dict]:
+                            parent_ref: DocumentReference | None = None) -> list[dict]:
         """
         Retrieves data for all documents in a specified collection.
 
@@ -98,7 +99,7 @@ class CollectionManager(FirestoreBase):
             return [{'id': doc.id, **(doc.to_dict() or {})} for doc in collection]
         return [doc.to_dict() or {} for doc in collection]
 
-    def get_collection_data_as_dict(self, collection_name: str, parent_ref: DocumentReference = None) -> dict:
+    def get_collection_data_as_dict(self, collection_name: str, parent_ref: DocumentReference | None = None) -> dict:
         """
         Retrieves data for all documents in a specified collection, organized as a dictionary.
 

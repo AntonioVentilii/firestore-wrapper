@@ -14,7 +14,7 @@ MAX_BATCH_SIZE = 500
 
 class DocumentManager(CollectionManager):
 
-    def __init__(self, credentials_path: str, database: str = None, collections: list[str] = None):
+    def __init__(self, credentials_path: str, database: str | None = None, collections: list[str] | None = None):
         """
         Initializes the DocumentManager instance.
 
@@ -24,8 +24,8 @@ class DocumentManager(CollectionManager):
         """
         super().__init__(credentials_path=credentials_path, database=database, collections=collections)
 
-    def create_doc_ref(self, collection_name: str, document_name: str = None,
-                       parent_ref: DocumentReference = None) -> DocumentReference:
+    def create_doc_ref(self, collection_name: str, document_name: str | None = None,
+                       parent_ref: DocumentReference | None = None) -> DocumentReference:
         """
         Creates a document reference for a specific document in a collection.
 
@@ -40,9 +40,9 @@ class DocumentManager(CollectionManager):
             raise ValueError('document_name cannot be empty')
         return self._collection_ref(collection_name, parent_ref).document(document_name)
 
-    def add_document(self, collection_name: str, data: dict, document_name: str = None, id_as_name: bool = False,  # noqa: FBT001, FBT002, PLR0913
-                     validator: Validator = None, merge_if_existing: bool = False,  # noqa: FBT001, FBT002
-                     parent_ref: DocumentReference = None) -> str:
+    def add_document(self, collection_name: str, data: dict, document_name: str | None = None, id_as_name: bool = False,  # noqa: FBT001, FBT002, PLR0913
+                     validator: Validator | None = None, merge_if_existing: bool = False,  # noqa: FBT001, FBT002
+                     parent_ref: DocumentReference | None = None) -> str:
         """
         Adds a new document to a specified collection.
 
@@ -67,9 +67,9 @@ class DocumentManager(CollectionManager):
         doc_ref.set(data, merge=merge_if_existing)
         return document_name or doc_ref.id
 
-    def add_documents_batch(self, collection_name: str, data_list: list[dict], document_names: list[str] = None,  # noqa: PLR0913
-                            validator: Validator = None, overwrite: bool = False, verbose: bool = False,  # noqa: FBT001, FBT002
-                            parent_ref: DocumentReference = None):
+    def add_documents_batch(self, collection_name: str, data_list: list[dict], document_names: list[str] | None = None,  # noqa: PLR0913
+                            validator: Validator | None = None, overwrite: bool = False, verbose: bool = False,  # noqa: FBT001, FBT002
+                            parent_ref: DocumentReference | None = None) -> None:
         """
         Adds or updates multiple documents in a specified collection using batch operations. Every argument is checked
         before the first write: a wrong name, value or document raises and leaves the collection as it was.
@@ -117,7 +117,7 @@ class DocumentManager(CollectionManager):
             paths.update(snapshot.reference.path for snapshot in snapshots if snapshot.exists)
         return paths
 
-    def add_data(self, collection_name: str, data: dict, parent_ref: DocumentReference = None):
+    def add_data(self, collection_name: str, data: dict, parent_ref: DocumentReference | None = None) -> None:
         """
         Adds a document with a generated name to a specified collection.
 
@@ -128,7 +128,7 @@ class DocumentManager(CollectionManager):
         self._collection_ref(collection_name, parent_ref).add(data)
 
     def get_document(self, collection_name: str, document_name: str,
-                     parent_ref: DocumentReference = None) -> DocumentSnapshot:
+                     parent_ref: DocumentReference | None = None) -> DocumentSnapshot:
         """
         Retrieves a document from a specified collection.
 
@@ -140,8 +140,8 @@ class DocumentManager(CollectionManager):
         """
         return self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref).get()
 
-    def update_document(self, collection_name: str, document_name: str, data: dict, validator: Validator = None,  # noqa: PLR0913
-                        create_if_missing: bool = False, parent_ref: DocumentReference = None):  # noqa: FBT001, FBT002
+    def update_document(self, collection_name: str, document_name: str, data: dict, validator: Validator | None = None,  # noqa: PLR0913
+                        create_if_missing: bool = False, parent_ref: DocumentReference | None = None) -> str | None:  # noqa: FBT001, FBT002
         """
         Updates a document in a specified collection. A field given is replaced whole, and a dotted name reaches a
         nested field. With create_if_missing the data is merged instead: a map is merged key by key, and a dot is part
@@ -164,7 +164,8 @@ class DocumentManager(CollectionManager):
         self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref).update(data)
         return None
 
-    def delete_document(self, collection_name: str, document_name: str, parent_ref: DocumentReference = None):
+    def delete_document(self, collection_name: str, document_name: str,
+                        parent_ref: DocumentReference | None = None) -> None:
         """
         Deletes a specific document from a collection.
 
@@ -174,7 +175,7 @@ class DocumentManager(CollectionManager):
         """
         self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref).delete()
 
-    def get_document_names(self, collection_name: str, parent_ref: DocumentReference = None) -> list[str]:
+    def get_document_names(self, collection_name: str, parent_ref: DocumentReference | None = None) -> list[str]:
         """
         Retrieves the names of all documents in a specified collection.
 
@@ -186,7 +187,8 @@ class DocumentManager(CollectionManager):
         return [doc.id for doc in self._collection_ref(collection_name, parent_ref).stream()]
 
     def get_document_data(self, collection_name: str, document_name: str, with_id: bool = False,  # noqa: FBT001, FBT002
-                          parent_ref: DocumentReference = None, with_subcollections: bool = False) -> dict | None:  # noqa: FBT001, FBT002
+                          parent_ref: DocumentReference | None = None,
+                          with_subcollections: bool = False) -> dict | None:  # noqa: FBT001, FBT002
         """
         Retrieves the data of a specified document in a collection.
 

@@ -6,7 +6,7 @@ from schema import And, Optional, Schema, SchemaError
 INPUT_TYPES = {str: 'text', int: 'number', float: 'number', bool: 'checkbox'}
 
 
-def validate_data(data: dict, data_schema: Schema):
+def validate_data(data: dict, data_schema: Schema) -> None:
     """
     Validates data against a schema and prints the result.
 
@@ -20,7 +20,7 @@ def validate_data(data: dict, data_schema: Schema):
         print('Data is invalid:', str(e))
 
 
-def extract_data_type(data_type):
+def extract_data_type(data_type: object) -> object:
     """
     Gives the type a schema asks for, inside And too.
 
@@ -33,7 +33,7 @@ def extract_data_type(data_type):
     return data_type
 
 
-def get_data_type_str(data_type) -> str:
+def get_data_type_str(data_type: object) -> str:
     """
     Names a data type. An unknown one raises ValueError.
 
@@ -44,7 +44,7 @@ def get_data_type_str(data_type) -> str:
     return _describe(data_type, 'list[{}]', {known: known.__name__ for known in INPUT_TYPES})
 
 
-def data_type_to_input_type(data_type) -> str:
+def data_type_to_input_type(data_type: object) -> str:
     """
     Gives the HTML input type for a data type. An unknown one raises ValueError.
 
@@ -55,14 +55,14 @@ def data_type_to_input_type(data_type) -> str:
     return _describe(data_type, 'list_{}', INPUT_TYPES)
 
 
-def _describe(data_type, list_form: str, names: dict[type, str]) -> str:
+def _describe(data_type: object, list_form: str, names: dict[type, str]) -> str:
     data_type = extract_data_type(data_type)
     if isinstance(data_type, list) and data_type:
         return list_form.format(_describe(data_type[0], list_form, names))
     return names[_known_type(data_type)]
 
 
-def _known_type(data_type) -> type:
+def _known_type(data_type: object) -> type:
     for known in INPUT_TYPES:
         # By identity: a nested schema has no hash, and some foreign types compare equal to the built-in ones.
         if data_type is known:
@@ -76,12 +76,12 @@ class KeyInfo:
     name, alone or inside Optional.
     """
 
-    def __init__(self, key: str, value):
+    def __init__(self, key: str | Optional, value: object) -> None:
         self._key = key
         self._value = value
 
     @property
-    def key(self):
+    def key(self) -> str:
         key = self._key
         # Optional and Literal wrap the name, one inside the other too.
         while hasattr(key, 'schema'):
@@ -89,32 +89,32 @@ class KeyInfo:
         return key
 
     @property
-    def value(self):
+    def value(self) -> object:
         return self._value
 
     @property
-    def required(self):
+    def required(self) -> bool:
         return not isinstance(self._key, Optional)
 
     @property
-    def data_type(self):
+    def data_type(self) -> object:
         return extract_data_type(self.value)
 
     @property
-    def is_float(self):
+    def is_float(self) -> bool:
         return self.data_type is float
 
     @property
-    def data_type_str(self):
+    def data_type_str(self) -> str:
         return get_data_type_str(self.value)
 
     @property
-    def input_type(self):
+    def input_type(self) -> str:
         if self.key == 'email':
             return 'email'
         return data_type_to_input_type(self.value)
 
-    def __str__(self):
+    def __str__(self) -> str:
         desc = {
             'Key': self.key,
             'Required': self.required,

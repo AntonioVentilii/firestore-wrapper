@@ -8,10 +8,11 @@ target-version = "py37"
 # C90 and PLR09xx: the size of a function (complexity, returns, branches, arguments, statements).
 # PLR1702 (nesting depth) is a preview rule, enabled alone.
 # ERA: no commented-out code.
+# RUF013: a parameter that defaults to None says so in its type (`str | None = None`).
 # FBT001/FBT002: no boolean flag parameters. The ones in the public API carry a `noqa` and stay, since apps call
 # them; a new function takes none.
 select = ["E", "W", "F", "C90", "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR1702", "ERA", "FBT001", "FBT002",
-          "RUF100", "RET", "C4", "PIE", "RSE", "SIM", "B", "N", "I", "UP", "PLR2004", "Q"]
+          "RUF013", "RUF100", "RET", "C4", "PIE", "RSE", "SIM", "B", "N", "I", "UP", "PLR2004", "Q"]
 # RET, C4, PIE, RSE, SIM: straight code (rule 16 of the standard). B: likely bugs. N: PEP 8 names. I: sorted
 # imports. UP: the newer syntax the oldest supported Python allows. PLR2004: no bare number in a comparison. Q: strings
 # in single quotes, docstrings in double ones.

@@ -22,7 +22,7 @@ Things that are not obvious from the code:
   arguments ([`structure.md`](./docs/ai/structure.md)). A new constructor parameter goes through every
   class from `FirestoreDB` to the one that uses it.
 - **The collection, document and query methods work on the database root or under a document.** They take
-  `parent_ref: DocumentReference = None`, the database root when it is not given, so the same call
+  `parent_ref: DocumentReference | None = None`, the database root when it is not given, so the same call
   reaches a subcollection ([`patterns.md`](./docs/ai/patterns.md)). `UtilityManager` and `BackupManager`
   take none: the first reaches a subcollection by its path (`users/u1/items`), a backup takes top-level
   collections only.

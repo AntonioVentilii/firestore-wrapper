@@ -40,8 +40,8 @@ def _to_json(value: object) -> object:
 
 class BackupManager(CollectionManager):
 
-    def __init__(self, credentials_path: str, database: str = None, collections: list[str] = None,
-                 backup_folder: str = None):
+    def __init__(self, credentials_path: str, database: str | None = None, collections: list[str] | None = None,
+                 backup_folder: str | None = None):
         """
         Initializes the BackupManager instance and, with a backup folder, takes a backup if the latest one is too old.
 
@@ -60,10 +60,10 @@ class BackupManager(CollectionManager):
         return os.path.expanduser(self._backup_folder) if self._backup_folder else None
 
     @backup_folder.setter
-    def backup_folder(self, value: str):
+    def backup_folder(self, value: str | None) -> None:
         self._backup_folder = value
 
-    def save_collections_backup(self, collections: list[str] = None):
+    def save_collections_backup(self, collections: list[str] | None = None) -> None:
         """
         Saves a backup in the backup folder, one JSON file per collection. Without a backup folder it does nothing but
         say so.
@@ -98,7 +98,7 @@ class BackupManager(CollectionManager):
 
         logger.info('Backup completed at %s', backup_path)
 
-    def ensure_backup(self, max_days: int = 7):
+    def ensure_backup(self, max_days: int = 7) -> None:
         """
         Ensures that a backup is taken if the latest backup is older than the specified number of days. If no backup
         exists, or the latest backup is too old, a new backup is created. Without a backup folder it does nothing.
