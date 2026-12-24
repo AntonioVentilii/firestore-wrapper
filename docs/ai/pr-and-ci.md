@@ -26,7 +26,7 @@ no line starts with `Test:` or `Fix:`.
 - [`ci.yml`](../../.github/workflows/ci.yml), on every pull request and on pushes to `main`: the quality
   gate below. Its token can only read the repository.
 - [`publish-to-pypi.yml`](../../.github/workflows/publish-to-pypi.yml): on a `v*` tag it builds the
-  package with Python 3.11 and uploads it to PyPI.
+  package and uploads it to PyPI.
 
 ## The quality gate
 
@@ -37,14 +37,16 @@ which fails unless every other job succeeded: a new job goes in its `needs`.
 | --- | -------------- | -------------------- |
 | `lint` | pyflakes and pycodestyle, the size and nesting of functions, boolean flags, commented-out code; the dash rule | [`ruff.toml`](../../ruff.toml), [`check-dashes.sh`](../../.github/scripts/check-dashes.sh) |
 | `types` | mypy on the package | [`mypy.ini`](../../mypy.ini) |
-| `size` | the length of each Python file, duplicated code | [`check-file-length.sh`](../../.github/scripts/check-file-length.sh), [`.jscpd.json`](../../.jscpd.json) |
-| `unit-tests` | the tests, on the oldest and the newest Python they pass on | [`ci.yml`](../../.github/workflows/ci.yml) |
+| `size` | the length of each Python file, duplicated code | [`check-file-length.sh`](../../.github/scripts/check-file-length.sh), [`check-duplication.sh`](../../.github/scripts/check-duplication.sh), [`.jscpd.json`](../../.jscpd.json) |
+| `unit-tests` | the tests, on the oldest Python the library promises and the newest | [`ci.yml`](../../.github/workflows/ci.yml) |
+| `unit-tests-oldest-firestore` | the tests, on the oldest `google-cloud-firestore` the library accepts | [`setup.py`](../../setup.py) |
 
-A `# noqa: ...` or a `# type: ignore[...]` on a line is that line's baseline: the code that was over a
-limit when the gate came in. The boolean flags of the public API keep theirs, since apps call them; every
-other one goes in the pull request that fixes its line, and the gate fails on one no longer needed. A pull
-request that lowers the duplication lowers the threshold with it. Never add a baseline, raise a limit or
-loosen a threshold to get to green (rule 11 of the standard): change the code.
+A `# noqa: ...` or a `# type: ignore[...]` on a line is that line's baseline: the code that was over
+a limit when the gate came in. The boolean flags and the long signatures of the public API keep
+theirs, since apps call them; every other one goes in the pull request that fixes its line, and the
+gate fails on one no longer needed. A pull request that lowers the duplication lowers the threshold
+with it. Never add a baseline, raise a limit or loosen a threshold to get to green (rule 11 of the
+standard): change the code.
 
 ## Before opening a pull request
 
@@ -52,8 +54,8 @@ loosen a threshold to get to green (rule 11 of the standard): change the code.
 2. `python -m unittest discover -s tests -t .`
 3. `ruff check .` and `mypy`
 4. `bash .github/scripts/check-dashes.sh` and `bash .github/scripts/check-file-length.sh`
-5. `npx --yes jscpd@5.4.2 .`
-6. `python setup.py sdist bdist_wheel` when `setup.py` changed.
+5. `bash .github/scripts/check-duplication.sh` (needs Node)
+6. `pip install setuptools wheel && python setup.py sdist bdist_wheel` when `setup.py` changed.
 7. The docs pages the change makes stale ([`governance.md`](./governance.md#meta-update-map)).
 
 ## Merging
