@@ -16,10 +16,10 @@ class DocumentManager(CollectionManager):
 
     def __init__(self, credentials_path: str, database: str = None, collections: list[str] = None):
         """
-        Initializes the CollectionManager instance.
+        Initializes the DocumentManager instance.
 
         :param credentials_path: Path to the Google Cloud service account credentials JSON file.
-        :param database: Optional database URL. If provided, this database is used instead of the default.
+        :param database: Optional ID of the Firestore database to use instead of the default one.
         :param collections: Optional list of collection names to initialize.
         """
         super().__init__(credentials_path=credentials_path, database=database, collections=collections)
@@ -30,13 +30,15 @@ class DocumentManager(CollectionManager):
         Creates a document reference for a specific document in a collection.
 
         :param collection_name: The name of the collection.
-        :param document_name: Optional name of the document.
+        :param document_name: Optional name of the document. Without one Firestore makes up a unique id; an empty one
+            raises ValueError.
         :param parent_ref: Optional parent document reference.
 
         :return: A DocumentReference object for the specified document.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        return parent_ref.collection(collection_name).document(document_name)  # type: ignore[union-attr]
+        if document_name == '':
+            raise ValueError('document_name cannot be empty')
+        return self._collection_ref(collection_name, parent_ref).document(document_name)
 
     def add_document(self, collection_name: str, data: dict, document_name: str = None, id_as_name: bool = False,  # noqa: FBT001, FBT002, PLR0913
                      validator: Validator = None, merge_if_existing: bool = False,  # noqa: FBT001, FBT002
@@ -57,14 +59,13 @@ class DocumentManager(CollectionManager):
         if not document_name and not id_as_name:
             raise ValueError('document_name must be provided if id_as_name is False')
         if document_name and id_as_name:
-            raise ValueError('document_name will be ignored if id_as_name is True')
+            raise ValueError('document_name cannot be given if id_as_name is True')
         if validator:
             validator(data)
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        if id_as_name:
-            document_name = parent_ref.collection(collection_name).document().id  # type: ignore[union-attr]
-        parent_ref.collection(collection_name).document(document_name).set(data, merge=merge_if_existing)  # type: ignore[union-attr]
-        return document_name  # type: ignore[return-value]
+        # Without a name Firestore makes up a unique id.
+        doc_ref = self.create_doc_ref(collection_name, document_name or None, parent_ref=parent_ref)
+        doc_ref.set(data, merge=merge_if_existing)
+        return document_name or doc_ref.id
 
     def add_documents_batch(self, collection_name: str, data_list: list[dict], document_names: list[str] = None,  # noqa: PLR0913
                             validator: Validator = None, overwrite: bool = False, verbose: bool = False,  # noqa: FBT001, FBT002
@@ -117,8 +118,14 @@ class DocumentManager(CollectionManager):
         return paths
 
     def add_data(self, collection_name: str, data: dict, parent_ref: DocumentReference = None):
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        parent_ref.collection(collection_name).add(data)  # type: ignore[union-attr]
+        """
+        Adds a document with a generated name to a specified collection.
+
+        :param collection_name: The name of the collection.
+        :param data: The data for the document as a dictionary.
+        :param parent_ref: Optional parent document reference.
+        """
+        self._collection_ref(collection_name, parent_ref).add(data)
 
     def get_document(self, collection_name: str, document_name: str,
                      parent_ref: DocumentReference = None) -> DocumentSnapshot:
@@ -131,13 +138,14 @@ class DocumentManager(CollectionManager):
 
         :return: A DocumentSnapshot object of the retrieved document.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        return parent_ref.collection(collection_name).document(document_name).get()  # type: ignore[union-attr]
+        return self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref).get()
 
     def update_document(self, collection_name: str, document_name: str, data: dict, validator: Validator = None,  # noqa: PLR0913
                         create_if_missing: bool = False, parent_ref: DocumentReference = None):  # noqa: FBT001, FBT002
         """
-        Updates a document in a specified collection. Optionally creates the document if it does not exist.
+        Updates a document in a specified collection. A field given is replaced whole, and a dotted name reaches a
+        nested field. With create_if_missing the data is merged instead: a map is merged key by key, and a dot is part
+        of the name.
 
         :param collection_name: The name of the collection.
         :param document_name: The name of the document to update.
@@ -145,6 +153,8 @@ class DocumentManager(CollectionManager):
         :param validator: Optional callable to validate the data dictionary.
         :param create_if_missing: If True, create the document if it does not exist.
         :param parent_ref: Optional parent document reference.
+
+        :return: The name of the document with create_if_missing, None without.
         """
         if create_if_missing:
             return self.add_document(collection_name, data, document_name, validator=validator, merge_if_existing=True,
@@ -152,8 +162,7 @@ class DocumentManager(CollectionManager):
         else:
             if validator:
                 validator(data)
-            parent_ref = parent_ref or self.db  # type: ignore[assignment]
-            parent_ref.collection(collection_name).document(document_name).update(data)  # type: ignore[union-attr]
+            self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref).update(data)
 
     def delete_document(self, collection_name: str, document_name: str, parent_ref: DocumentReference = None):
         """
@@ -163,8 +172,7 @@ class DocumentManager(CollectionManager):
         :param document_name: The name of the document to delete.
         :param parent_ref: Optional parent document reference.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        parent_ref.collection(collection_name).document(document_name).delete()  # type: ignore[union-attr]
+        self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref).delete()
 
     def get_document_names(self, collection_name: str, parent_ref: DocumentReference = None) -> list[str]:
         """
@@ -175,11 +183,10 @@ class DocumentManager(CollectionManager):
 
         :return: A list of document names in the specified collection.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        return [doc.id for doc in parent_ref.collection(collection_name).stream()]  # type: ignore[union-attr]
+        return [doc.id for doc in self._collection_ref(collection_name, parent_ref).stream()]
 
     def get_document_data(self, collection_name: str, document_name: str, with_id: bool = False,  # noqa: FBT001, FBT002
-                          parent_ref: DocumentReference = None, with_subcollections: bool = False) -> dict:  # noqa: FBT001, FBT002
+                          parent_ref: DocumentReference = None, with_subcollections: bool = False) -> dict | None:  # noqa: FBT001, FBT002
         """
         Retrieves the data of a specified document in a collection.
 
@@ -187,13 +194,16 @@ class DocumentManager(CollectionManager):
         :param document_name: The name of the document.
         :param with_id: If True, includes the document's ID in the returned dictionary.
         :param parent_ref: Optional parent document reference.
-        :param with_subcollections: If True, includes data for all subcollections.
+        :param with_subcollections: If True, includes data for all subcollections, each under its name: a field with the
+            same name gives way.
 
-        :return: A dictionary containing the document's data.
+        :return: A dictionary containing the document's data, or None when the document does not exist.
         """
         parent_ref = parent_ref or self.db  # type: ignore[assignment]
         document = parent_ref.collection(collection_name).document(document_name).get()  # type: ignore[union-attr]
         data = document.to_dict()
+        if data is None:
+            return None
         if with_id:
             data['id'] = document.id
         if with_subcollections:

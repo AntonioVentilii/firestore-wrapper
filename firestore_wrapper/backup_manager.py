@@ -6,17 +6,21 @@ from datetime import datetime, timedelta
 
 from .collection_manager import CollectionManager
 
+# Backups made by earlier versions are found by these two: changing one hides them.
+BACKUPS_FOLDER = 'db_backup'
+BACKUP_NAME_FORMAT = '%Y-%m-%d %H%M%S'
+
 
 class BackupManager(CollectionManager):
 
     def __init__(self, credentials_path: str, database: str = None, collections: list[str] = None,
                  backup_folder: str = None):
         """
-        Initializes the FirestoreDB instance.
+        Initializes the BackupManager instance and, with a backup folder, takes a backup if the latest one is too old.
 
         :param credentials_path: Path to the Google Cloud service account credentials JSON file.
-        :param database: Optional database URL. If provided, this database is used instead of the default.
-        :param collections: Optional list of collection names to initialize.
+        :param database: Optional ID of the Firestore database to use instead of the default one.
+        :param collections: Optional list of collection names. When given, the backups hold only these.
         :param backup_folder: Optional path to a folder where backups will be stored.
         """
         super().__init__(credentials_path=credentials_path, database=database, collections=collections)
@@ -37,19 +41,18 @@ class BackupManager(CollectionManager):
 
     def save_collections_backup(self, collections: list[str] = None):
         """
-        Saves a backup of specified collections or all collections if none are specified. The backup is saved in the
-        backup folder specified during the initialization of the FirestoreDB instance.
+        Saves a backup in the backup folder, one JSON file per collection. Without a backup folder it does nothing but
+        say so.
 
-        :param collections: Optional list of collection names to back up. If None, back up all collections.
+        :param collections: Optional list of collection names to back up. If None or empty, the ones given to the
+            constructor, or every collection of the database.
         """
         if not self.backup_folder:
             print('Property backup_folder must be provided to save backup. Nothing will be done.')
             return
-        base_folder = self.backup_folder
         collection_names = collections or self.collections_to_backup or self.get_collection_names()
 
-        backup_time = datetime.now().strftime("%Y-%m-%d %H%M%S")
-        backup_path = os.path.join(base_folder, 'db_backup', backup_time)
+        backup_path = os.path.join(self.backup_folder, BACKUPS_FOLDER, datetime.now().strftime(BACKUP_NAME_FORMAT))
         os.makedirs(backup_path, exist_ok=True)
 
         for collection_name in collection_names:
@@ -71,7 +74,7 @@ class BackupManager(CollectionManager):
             print('Property backup_folder must be provided to save backup. Nothing will be done.')
             return
 
-        backup_base_path = os.path.join(self.backup_folder, 'db_backup')
+        backup_base_path = os.path.join(self.backup_folder, BACKUPS_FOLDER)
 
         if not os.path.exists(backup_base_path):
             self.save_collections_backup()
@@ -81,7 +84,7 @@ class BackupManager(CollectionManager):
         backup_dates = []
         for dir_name in backup_dirs:
             try:
-                backup_date = datetime.strptime(dir_name, "%Y-%m-%d %H%M%S")
+                backup_date = datetime.strptime(dir_name, BACKUP_NAME_FORMAT)
                 backup_dates.append(backup_date)
             except ValueError:
                 continue
