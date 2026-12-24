@@ -12,9 +12,10 @@ commit and a `vX.Y.Z` tag on that commit published it. From now on the bump is i
    (`git log --oneline vA.B.C..main`).
 3. **Antonio merges it.**
 4. **Tag the merge commit**, only on Antonio's yes: `git tag vX.Y.Z <sha> && git push origin vX.Y.Z`.
-   The tag must match `version=`, since PyPI refuses a version it already has.
+   The tag must match `version=`, or the workflow stops before publishing.
 5. **Check the publish run** of [`publish-to-pypi.yml`](../../../.github/workflows/publish-to-pypi.yml)
    and the new version on PyPI (`pip index versions firestore-wrapper`).
 
 The workflow builds with `python setup.py sdist bdist_wheel` and uploads with `twine` and the
-`PYPI_API_TOKEN` secret; it runs no checks of its own.
+`PYPI_API_TOKEN` secret. Before building it stops when the tag is not `v` plus the `version=` of
+`setup.py`, or when a test fails; the rest of the gate ran on the pull request.
