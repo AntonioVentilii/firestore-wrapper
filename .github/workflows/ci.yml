@@ -51,14 +51,13 @@ jobs:
         run: npx --yes jscpd@5.4.2 .
 
   unit-tests:
-    # 22.04: setup-python has no Python 3.9 for newer runners.
+    # 22.04: setup-python has no Python 3.7 for newer runners.
     runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
       matrix:
-        # The oldest Python the tests pass on today and the newest. setup.py promises 3.7, but schema_utils does not
-        # import on 3.7 and 3.8 yet: the oldest goes down when that is fixed.
-        python-version: ['3.9', '3.14']
+        # The oldest Python the library promises (python_requires in setup.py) and the newest.
+        python-version: ['3.7', '3.14']
     steps:
       - uses: actions/checkout@v4
         with:

@@ -86,7 +86,7 @@ class DocumentManager(CollectionManager):
                        range(0, len(document_names or []), max_batch_size)]
 
         for chunk_index, chunk in enumerate(chunks):
-            batch = parent_ref.batch()  # type: ignore[union-attr]
+            batch = self.db.batch()
             names_chunk = name_chunks[chunk_index] if name_chunks else [None] * len(chunk)
 
             for index, data in enumerate(chunk):

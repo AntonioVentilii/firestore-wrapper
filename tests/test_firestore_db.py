@@ -1,6 +1,8 @@
 import unittest
 from unittest import mock
 
+from google.cloud.firestore_v1 import DocumentReference
+
 from firestore_wrapper import FirestoreDB
 from tests.support import database, patched_google
 
@@ -82,6 +84,18 @@ class AddDocumentsBatch(unittest.TestCase):
         self.assertEqual(client.batch.call_count, 2)
         self.assertEqual(batches.set.call_count, 501)
         self.assertEqual(batches.commit.call_count, 2)
+
+    def test_documents_under_a_parent_go_in_a_batch_of_the_client(self):
+        db, client = database(self)
+        parent = mock.MagicMock(spec=DocumentReference)
+        parent.collection.return_value.stream.return_value = []
+
+        db.add_documents_batch('items', [{'n': 1}], document_names=['i1'], parent_ref=parent)
+
+        document = parent.collection.return_value.document
+        document.assert_called_once_with('i1')
+        client.batch.return_value.set.assert_called_once_with(document.return_value, {'n': 1})
+        client.batch.return_value.commit.assert_called_once_with()
 
 
 if __name__ == '__main__':
