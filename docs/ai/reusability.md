@@ -86,7 +86,7 @@ by `__init__.py`, imported as `firestore_wrapper.schema_utils`.
 
 | Name | What |
 | ---- | ---- |
-| `validate_data` | Validate a dict against a `Schema` (prints the result: "Errors swallowed" in `patterns.md`) |
+| `validate_data` | Validate a dict against a `Schema` (prints the result and returns it as a `bool`) |
 | `get_schema_keys` | A `KeyInfo` for each key of a `Schema` |
 | `KeyInfo` | A key's name, `value`, `required`, `data_type`, `is_float`, `data_type_str`, `input_type` |
 | `INPUT_TYPES` | The known data types, each with its HTML input type |
