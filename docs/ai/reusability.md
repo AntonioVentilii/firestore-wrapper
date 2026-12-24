@@ -22,7 +22,7 @@ collections only.
 
 | Method | What |
 | ------ | ---- |
-| `add_collection`, `init_collections` | Build collection references (no write: anti-pattern 10 in `patterns.md`) |
+| `add_collection`, `init_collections` | Build collection references (no write: "`add_collection` creates nothing" in `patterns.md`) |
 | `get_collection` | The documents of a collection, as snapshots |
 | `get_collection_data` | Their data as a list of dicts, with the id when `with_id` |
 | `get_collection_data_as_dict` | Their data keyed by document id |
@@ -42,7 +42,7 @@ collections only.
 | `add_documents_batch` | Write many documents in batches of 500; skips existing names unless `overwrite` |
 | `add_data` | Add a document with a generated id, no checks |
 | `get_document` | One document, as a snapshot |
-| `get_document_data` | One document's data, with its id and its subcollections on request |
+| `get_document_data` | One document's data, with its id and its subcollections on request; `None` when it does not exist |
 | `get_document_names` | The ids of a collection's documents |
 | `update_document` | Update fields; creates the document when `create_if_missing` |
 | `delete_document` | Delete one document |
@@ -62,7 +62,7 @@ collections only.
 
 | Method | What |
 | ------ | ---- |
-| `change_field_name` | Rename a field in one document (keeps the old one: anti-pattern 4) |
+| `change_field_name` | Rename a field in one document (keeps the old one: "`change_field_name` copies instead of renaming" in `patterns.md`) |
 | `change_field_name_for_all_documents` | Rename a field in every document of a collection |
 | `parse_field_from_string_to_float_for_all_documents` | Convert a field to `float` in every document |
 
@@ -83,9 +83,10 @@ by `__init__.py`, imported as `firestore_wrapper.schema_utils`.
 
 | Name | What |
 | ---- | ---- |
-| `validate_data` | Validate a dict against a `Schema` (prints the result: anti-pattern 2) |
+| `validate_data` | Validate a dict against a `Schema` (prints the result: "Errors swallowed" in `patterns.md`) |
 | `get_schema_keys` | A `KeyInfo` for each key of a `Schema` |
 | `KeyInfo` | A key's name, `required`, `data_type`, `data_type_str`, `input_type` |
+| `INPUT_TYPES` | The known data types, each with its HTML input type |
 | `extract_data_type` | The type inside an `And(...)` |
 | `get_data_type_str` | `str`, `int`, `float`, `bool`, `list[...]` as a string |
 | `data_type_to_input_type` | The HTML input type for a data type |

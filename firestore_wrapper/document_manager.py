@@ -87,7 +87,7 @@ class DocumentManager(CollectionManager):
                        range(0, len(document_names or []), max_batch_size)]
 
         for chunk_index, chunk in enumerate(chunks):
-            batch = parent_ref.batch()  # type: ignore[union-attr]
+            batch = self.db.batch()
             names_chunk = name_chunks[chunk_index] if name_chunks else [None] * len(chunk)
 
             for index, data in enumerate(chunk):
@@ -166,7 +166,7 @@ class DocumentManager(CollectionManager):
         return [doc.id for doc in self._collection_ref(collection_name, parent_ref).stream()]
 
     def get_document_data(self, collection_name: str, document_name: str, with_id: bool = False,  # noqa: FBT001, FBT002
-                          parent_ref: DocumentReference = None, with_subcollections: bool = False) -> dict:  # noqa: FBT001, FBT002
+                          parent_ref: DocumentReference = None, with_subcollections: bool = False) -> dict | None:  # noqa: FBT001, FBT002
         """
         Retrieves the data of a specified document in a collection.
 
@@ -176,11 +176,13 @@ class DocumentManager(CollectionManager):
         :param parent_ref: Optional parent document reference.
         :param with_subcollections: If True, includes data for all subcollections.
 
-        :return: A dictionary containing the document's data.
+        :return: A dictionary containing the document's data, or None when the document does not exist.
         """
         parent_ref = parent_ref or self.db  # type: ignore[assignment]
         document = parent_ref.collection(collection_name).document(document_name).get()  # type: ignore[union-attr]
         data = document.to_dict()
+        if data is None:
+            return None
         if with_id:
             data['id'] = document.id
         if with_subcollections:

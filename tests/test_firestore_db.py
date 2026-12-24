@@ -1,6 +1,8 @@
 import unittest
 from unittest import mock
 
+from google.cloud.firestore_v1 import DocumentReference
+
 from firestore_wrapper import FirestoreDB
 from tests.support import database, patched_google
 
@@ -46,6 +48,18 @@ class AddDocument(unittest.TestCase):
         client.collection.return_value.document.return_value.set.assert_not_called()
 
 
+class MissingDocument(unittest.TestCase):
+    def test_its_data_is_none_whatever_is_asked_with_it(self):
+        db, client = database(self)
+        document = client.collection.return_value.document.return_value
+        document.get.return_value.to_dict.return_value = None
+        document.collections.return_value = [mock.MagicMock(id='items')]
+
+        for asked in ({}, {'with_id': True}, {'with_subcollections': True}):
+            with self.subTest(**asked):
+                self.assertIsNone(db.get_document_data('users', 'u1', **asked))
+
+
 class AddDocumentsBatch(unittest.TestCase):
     def test_more_than_500_documents_go_in_two_batches(self):
         db, client = database(self)
@@ -57,6 +71,18 @@ class AddDocumentsBatch(unittest.TestCase):
         self.assertEqual(client.batch.call_count, 2)
         self.assertEqual(batches.set.call_count, 501)
         self.assertEqual(batches.commit.call_count, 2)
+
+    def test_documents_under_a_parent_go_in_a_batch_of_the_client(self):
+        db, client = database(self)
+        parent = mock.MagicMock(spec=DocumentReference)
+        parent.collection.return_value.stream.return_value = []
+
+        db.add_documents_batch('items', [{'n': 1}], document_names=['i1'], parent_ref=parent)
+
+        document = parent.collection.return_value.document
+        document.assert_called_once_with('i1')
+        client.batch.return_value.set.assert_called_once_with(document.return_value, {'n': 1})
+        client.batch.return_value.commit.assert_called_once_with()
 
 
 if __name__ == '__main__':
