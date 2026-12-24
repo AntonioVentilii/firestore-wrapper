@@ -45,7 +45,7 @@ The collection, document and query methods take `parent_ref` to work under a doc
 | `get_document` | One document, as a snapshot |
 | `get_document_data` | One document's data, with its id and its subcollections on request; `None` when it does not exist |
 | `get_document_names` | The ids of a collection's documents |
-| `update_document` | Update fields; creates the document when `create_if_missing` |
+| `update_document` | Update fields and return the document name; creates the document when `create_if_missing` |
 | `delete_document` | Delete one document |
 
 ## Queries, `QueryManager`

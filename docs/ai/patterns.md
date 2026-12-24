@@ -54,9 +54,6 @@ and line numbers change with every merge.
 - **I/O in a constructor.** With a `backup_folder`, building a `FirestoreDB` looks for a recent
   backup and, when there is none, reads the collections and writes one (`BackupManager.__init__` in
   [`backup_manager.py`](../../firestore_wrapper/backup_manager.py)).
-- **A return on one branch only.** `update_document` returns the document name when it creates the
-  document and `None` otherwise
-  ([`document_manager.py`](../../firestore_wrapper/document_manager.py)).
 - **`add_collection` creates nothing.** Firestore creates a collection with its first document;
   `parent_ref.collection(name)` only builds a reference, so `add_collection` and `init_collections`
   have no effect on the server
