@@ -27,8 +27,7 @@ class CollectionManager(FirestoreBase):
         :param collection_name: The name of the collection.
         :param parent_ref: Optional reference of the document that holds the collection.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        parent_ref.collection(collection_name)  # type: ignore[union-attr]
+        self._collection_ref(collection_name, parent_ref)
 
     def init_collections(self, collections: list[str], parent_ref: DocumentReference = None):
         """
@@ -49,8 +48,7 @@ class CollectionManager(FirestoreBase):
 
         :return: A list of DocumentSnapshot objects for each document in the collection.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        return parent_ref.collection(collection_name).get()  # type: ignore[union-attr]
+        return self._collection_ref(collection_name, parent_ref).get()
 
     def delete_collection(self, collection_name: str, parent_ref: DocumentReference = None):
         """
@@ -59,8 +57,7 @@ class CollectionManager(FirestoreBase):
         :param collection_name: The name of the collection to delete.
         :param parent_ref: Optional reference of the document that holds the collection.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        docs = parent_ref.collection(collection_name).stream()  # type: ignore[union-attr]
+        docs = self._collection_ref(collection_name, parent_ref).stream()
         for doc in docs:
             doc.reference.delete()
 
@@ -73,8 +70,7 @@ class CollectionManager(FirestoreBase):
 
         :return: The number of documents in the specified collection.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        return len(parent_ref.collection(collection_name).get())  # type: ignore[union-attr]
+        return len(self._collection_ref(collection_name, parent_ref).get())
 
     def get_collection_names(self, parent_ref: DocumentReference = None) -> list[str]:
         """
@@ -84,8 +80,7 @@ class CollectionManager(FirestoreBase):
 
         :return: A list of collection names.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        return [collection.id for collection in parent_ref.collections()]  # type: ignore[union-attr]
+        return [collection.id for collection in (parent_ref or self.db).collections()]
 
     def get_collection_data(self, collection_name: str, with_id: bool = False,  # noqa: FBT001, FBT002
                             parent_ref: DocumentReference = None) -> list[dict]:
@@ -98,12 +93,11 @@ class CollectionManager(FirestoreBase):
 
         :return: A list of dictionaries, each containing data for a document in the collection.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        collection = parent_ref.collection(collection_name).stream()  # type: ignore[union-attr]
+        collection = self._collection_ref(collection_name, parent_ref).stream()
         if with_id:
-            return [{'id': doc.id, **doc.to_dict()} for doc in collection]
+            return [{'id': doc.id, **(doc.to_dict() or {})} for doc in collection]
         else:
-            return [doc.to_dict() for doc in collection]
+            return [doc.to_dict() or {} for doc in collection]
 
     def get_collection_data_as_dict(self, collection_name: str, parent_ref: DocumentReference = None) -> dict:
         """
@@ -114,7 +108,6 @@ class CollectionManager(FirestoreBase):
 
         :return: A dictionary with document IDs as keys and document data dictionaries as values.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
-        collection = parent_ref.collection(collection_name).stream()  # type: ignore[union-attr]
+        collection = self._collection_ref(collection_name, parent_ref).stream()
         ret = {doc.id: doc.to_dict() for doc in collection}
         return ret

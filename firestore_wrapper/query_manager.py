@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Iterator
+
 from google.cloud.firestore import FieldFilter
 from google.cloud.firestore_v1 import DocumentReference, DocumentSnapshot
 
@@ -19,7 +21,7 @@ class QueryManager(FirestoreBase):
 
     def get_collection_document_by_field(self, collection_name: str, field_name: str, field_value: str,
                                          operator: str = '==',
-                                         parent_ref: DocumentReference = None) -> list[DocumentSnapshot]:
+                                         parent_ref: DocumentReference = None) -> Iterator[DocumentSnapshot]:
         """
         Retrieves documents from a collection where the field matches a value using the specified operator.
 
@@ -30,11 +32,10 @@ class QueryManager(FirestoreBase):
         :param operator: Optional operator to use for the filter; defaults to '=='.
         :param parent_ref: Optional parent document reference.
 
-        :return: An iterable of DocumentSnapshot objects for documents matching the criteria.
+        :return: An iterator of DocumentSnapshot objects for documents matching the criteria.
         """
-        parent_ref = parent_ref or self.db  # type: ignore[assignment]
         field_filter = FieldFilter(field_name, operator, field_value)
-        return parent_ref.collection(collection_name).where(filter=field_filter).stream()  # type: ignore[union-attr]
+        return self._collection_ref(collection_name, parent_ref).where(filter=field_filter).stream()
 
     def get_collection_data_by_field(self, collection_name: str, field_name: str, field_value: str,
                                      operator: str = '==', parent_ref: DocumentReference = None) -> list[dict]:
@@ -51,4 +52,4 @@ class QueryManager(FirestoreBase):
         """
         data = self.get_collection_document_by_field(collection_name, field_name, field_value, operator=operator,
                                                      parent_ref=parent_ref)
-        return [doc.to_dict() for doc in data]  # type: ignore[misc]
+        return [doc.to_dict() or {} for doc in data]

@@ -6,6 +6,10 @@ from datetime import datetime, timedelta
 
 from .collection_manager import CollectionManager
 
+# Backups made by earlier versions are found by these two: changing one hides them.
+BACKUPS_FOLDER = 'db_backup'
+BACKUP_NAME_FORMAT = '%Y-%m-%d %H%M%S'
+
 
 class BackupManager(CollectionManager):
 
@@ -46,11 +50,9 @@ class BackupManager(CollectionManager):
         if not self.backup_folder:
             print('Property backup_folder must be provided to save backup. Nothing will be done.')
             return
-        base_folder = self.backup_folder
         collection_names = collections or self.collections_to_backup or self.get_collection_names()
 
-        backup_time = datetime.now().strftime("%Y-%m-%d %H%M%S")
-        backup_path = os.path.join(base_folder, 'db_backup', backup_time)
+        backup_path = os.path.join(self.backup_folder, BACKUPS_FOLDER, datetime.now().strftime(BACKUP_NAME_FORMAT))
         os.makedirs(backup_path, exist_ok=True)
 
         for collection_name in collection_names:
@@ -72,7 +74,7 @@ class BackupManager(CollectionManager):
             print('Property backup_folder must be provided to save backup. Nothing will be done.')
             return
 
-        backup_base_path = os.path.join(self.backup_folder, 'db_backup')
+        backup_base_path = os.path.join(self.backup_folder, BACKUPS_FOLDER)
 
         if not os.path.exists(backup_base_path):
             self.save_collections_backup()
@@ -82,7 +84,7 @@ class BackupManager(CollectionManager):
         backup_dates = []
         for dir_name in backup_dirs:
             try:
-                backup_date = datetime.strptime(dir_name, "%Y-%m-%d %H%M%S")
+                backup_date = datetime.strptime(dir_name, BACKUP_NAME_FORMAT)
                 backup_dates.append(backup_date)
             except ValueError:
                 continue
