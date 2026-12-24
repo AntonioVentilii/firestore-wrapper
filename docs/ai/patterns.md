@@ -46,9 +46,6 @@ and line numbers change with every merge.
 - **I/O in a constructor.** With a `backup_folder`, building a `FirestoreDB` looks for a recent
   backup and, when there is none, reads the collections and writes one (`BackupManager.__init__` in
   [`backup_manager.py`](../../firestore_wrapper/backup_manager.py)).
-- **`change_field_name` copies instead of renaming.** It writes the new field but `update` leaves
-  the old one in place ([`utility_manager.py`](../../firestore_wrapper/utility_manager.py));
-  `change_field_name_for_all_documents` deletes it with `firestore.DELETE_FIELD`.
 - **`database` documented as a URL.** The docstrings and the README call it a database URL, but
   `firestore.Client(database=...)` takes the database ID
   ([`firestore_base.py`](../../firestore_wrapper/firestore_base.py)).

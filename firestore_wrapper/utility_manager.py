@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from google.cloud import firestore
+from google.cloud.firestore_v1.field_path import FieldPath
 
 from .firestore_base import FirestoreBase
 
@@ -18,7 +19,8 @@ class UtilityManager(FirestoreBase):
 
     def change_field_name(self, collection_name: str, document_name: str, old_field_name: str, new_field_name: str):
         """
-        Renames a field in a specific document within a collection.
+        Renames a field in a specific document within a collection. The names are of top-level fields, dots included.
+        A field that already has the new name is overwritten; a missing one raises KeyError.
 
         :param collection_name: The name of the collection.
         :param document_name: The name of the document.
@@ -26,9 +28,8 @@ class UtilityManager(FirestoreBase):
         :param new_field_name: The new name for the field.
         """
         doc = self._collection_ref(collection_name).document(document_name)
-        data = doc.get().to_dict()
-        data[new_field_name] = data.pop(old_field_name)  # type: ignore[index, union-attr]
-        doc.update(data)  # type: ignore[arg-type]
+        data = doc.get().to_dict() or {}
+        doc.update(_renamed(old_field_name, new_field_name, data[old_field_name]))
 
     def change_field_name_for_all_documents(self, collection_name: str, old_field_name: str, new_field_name: str,
                                             remove_old_field: bool = True):  # noqa: FBT001, FBT002
@@ -64,3 +65,13 @@ class UtilityManager(FirestoreBase):
                 continue
             data[field_name] = float(data[field_name])  # type: ignore[index]
             doc.reference.update(data)  # type: ignore[arg-type]
+
+
+def _field_key(field_name: str) -> str:
+    # update() reads a plain key as a path, so an unquoted 'a.b' would be the field b inside a.
+    return FieldPath(field_name).to_api_repr()
+
+
+def _renamed(old_field_name: str, new_field_name: str, value: object) -> dict:
+    # The new name comes last, so renaming a field to its own name keeps it.
+    return {_field_key(old_field_name): firestore.DELETE_FIELD, _field_key(new_field_name): value}

@@ -62,7 +62,7 @@ collections only.
 
 | Method | What |
 | ------ | ---- |
-| `change_field_name` | Rename a field in one document (keeps the old one: "`change_field_name` copies instead of renaming" in `patterns.md`) |
+| `change_field_name` | Rename a field in one document |
 | `change_field_name_for_all_documents` | Rename a field in every document of a collection |
 | `parse_field_from_string_to_float_for_all_documents` | Convert a field to `float` in every document |
 
