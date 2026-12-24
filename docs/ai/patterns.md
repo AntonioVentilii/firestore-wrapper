@@ -25,6 +25,10 @@
   (`add_documents_batch` in [`document_manager.py`](../../firestore_wrapper/document_manager.py)).
 - **Snapshots or dicts, said in the name.** `get_document` and `get_collection` return Firestore
   snapshots; `get_document_data` and `get_collection_data*` return plain dicts (`doc.to_dict()`).
+- **A migration writes only the field it changes**, in one `update` per document, so what others
+  change meanwhile stays. The field names go through `_field_key`
+  ([`utility_manager.py`](../../firestore_wrapper/utility_manager.py)), since `update` reads a plain
+  `a.b` as the field `b` inside `a`.
 - **`from __future__ import annotations`** at the top of every module that uses `list[str]` or
   `X | None` in annotations, since the library promises Python 3.7.
 
