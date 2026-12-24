@@ -108,6 +108,10 @@ class BackupManager(CollectionManager):
         Ensures that a backup is taken if the latest backup is older than the specified number of days. If no backup
         exists, or the latest backup is too old, a new backup is created. Without a backup folder it does nothing.
 
+        Every backup in the folder counts, one of only some collections too: after save_collections_backup(['users'])
+        no other collection is saved until that backup is too old. Objects with other collections, or on another
+        database, need a folder of their own.
+
         :param max_days: The maximum number of days that can elapse before a new backup is required.
         """
         if not self.backup_folder:
