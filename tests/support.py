@@ -61,11 +61,23 @@ def recorded_database(test, stored=None) -> tuple[FirestoreDB, mock.MagicMock]:
              if name.startswith(collection) and '/' not in name[len(collection):]]
         )
 
+    def list_documents(request, **_):
+        collection = f'{request["parent"]}/{request["collection_id"]}/'
+        names = dict.fromkeys(collection + name[len(collection):].split('/')[0]
+                              for name in documents if name.startswith(collection))
+        return [types.Document(name=name) for name in names]
+
+    def list_collection_ids(request, **_):
+        parent = f'{request["parent"]}/'
+        return list(dict.fromkeys(name[len(parent):].split('/')[0] for name in documents if name.startswith(parent)))
+
     db, _ = database(test)
     db.db = Client(project='p', credentials=AnonymousCredentials())
     api = db.db._firestore_api_internal = mock.MagicMock()
     api.batch_get_documents.side_effect = batch_get
     api.run_query.side_effect = run_query
+    api.list_documents.side_effect = list_documents
+    api.list_collection_ids.side_effect = list_collection_ids
     api.commit.return_value.write_results = [mock.MagicMock()]
     return db, api
 

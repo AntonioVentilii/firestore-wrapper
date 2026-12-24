@@ -5,7 +5,7 @@ helper (rule 4 of the standard); add a line here when you add something others c
 
 The collection, document and query methods take `parent_ref` to work under a document
 ([`patterns.md`](./patterns.md)); the `UtilityManager` ones reach a subcollection by its path
-(`users/u1/items`) and a backup takes top-level collections only.
+(`users/u1/items`) and a backup takes top-level collections, each with everything below it.
 
 ## Client
 
@@ -75,8 +75,9 @@ The collection, document and query methods take `parent_ref` to work under a doc
 | ---- | ---- |
 | `backup_folder` | The folder, with `~` expanded |
 | `collections_to_backup` | The collections given to the constructor: what a backup holds unless asked otherwise |
-| `save_collections_backup` | Write each collection to `<backup_folder>/db_backup/<YYYY-MM-DD HHMMSS>/<collection>.json`; the folder appears only when every collection is in |
+| `save_collections_backup` | Write each collection to `<backup_folder>/db_backup/<YYYY-MM-DD HHMMSS>/<collection>.json` and what is below its documents, by path, to `subcollections/<collection>.json` there; the folder appears only when every collection is in |
 | `BACKUPS_FOLDER`, `BACKUP_NAME_FORMAT` | The subfolder that holds the backups and the date format of their names |
+| `SUBCOLLECTIONS_FOLDER` | The subfolder of a backup that holds the files of the subcollections |
 | `ensure_backup` | Back up when the latest backup is older than `max_days` |
 
 ## Schemas, `schema_utils`
