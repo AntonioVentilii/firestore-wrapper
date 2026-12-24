@@ -48,9 +48,6 @@ and line numbers change with every merge.
 - **`change_field_name` copies instead of renaming.** It writes the new field but `update` leaves
   the old one in place ([`utility_manager.py`](../../firestore_wrapper/utility_manager.py));
   `change_field_name_for_all_documents` deletes it with `firestore.DELETE_FIELD`.
-- **`schema_utils.py` has no `from __future__ import annotations`** but annotates `-> list[KeyInfo]`
-  (`get_schema_keys` in [`schema_utils.py`](../../firestore_wrapper/schema_utils.py)), so importing
-  it fails on Python 3.7 and 3.8, which `setup.py` promises.
 - **`database` documented as a URL.** The docstrings and the README call it a database URL, but
   `firestore.Client(database=...)` takes the database ID (`FirestoreBase.__init__` in
   [`firestore_base.py`](../../firestore_wrapper/firestore_base.py)).
