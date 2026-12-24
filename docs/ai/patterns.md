@@ -10,8 +10,10 @@
   `self.create_doc_ref(...)` ([`document_manager.py`](../../firestore_wrapper/document_manager.py)).
   The same call then works on a top-level collection or on a subcollection of a document.
 - **Keyword arguments through the mixin chain.** Every `__init__` passes its parameters on by name
-  with `super().__init__(...)`, and a class with nothing to add has none (`BackupManager.__init__` in
-  [`backup_manager.py`](../../firestore_wrapper/backup_manager.py), [`structure.md`](./structure.md#the-mixin-chain)).
+  with `super().__init__(...)` (`BackupManager.__init__` in
+  [`backup_manager.py`](../../firestore_wrapper/backup_manager.py)). A class with nothing to add has
+  none, as `FirestoreDB` in [`core.py`](../../firestore_wrapper/core.py)
+  ([`structure.md`](./structure.md#the-mixin-chain)).
 - **reST docstrings.** One sentence on what the method does, then `:param name:` for every parameter
   and `:return:` when it returns something (`add_document` in
   [`document_manager.py`](../../firestore_wrapper/document_manager.py)).
