@@ -61,6 +61,7 @@ class AddDocumentsBatch(unittest.TestCase):
             'too few names': (good, names[:-1], {}, ValueError),
             'too many names': (good, [*names, 'one more'], {}, ValueError),
             'no name at all': (good, [], {}, ValueError),
+            'the same name twice': (good, [*names[:-1], 'n0'], {'overwrite': True}, ValueError),
         }
         for case, (data, document_names, options, error) in cases.items():
             with self.subTest(case):
