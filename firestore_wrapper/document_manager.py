@@ -194,7 +194,8 @@ class DocumentManager(CollectionManager):
 
         :param collection_name: The name of the collection.
         :param document_name: The name of the document.
-        :param with_id: If True, includes the document's ID in the returned dictionary.
+        :param with_id: If True, includes the document's ID in the returned dictionary, as 'id': a field with that name
+            gives way.
         :param parent_ref: Optional parent document reference.
         :param with_subcollections: If True, includes data for all subcollections, each under its name: a field with the
             same name gives way.
