@@ -12,7 +12,7 @@ class FirestoreBase:
         Initializes the FirestoreBase instance.
 
         :param credentials_path: Path to the Google Cloud service account credentials JSON file.
-        :param database: Optional database URL. If provided, this database is used instead of the default.
+        :param database: Optional ID of the Firestore database to use instead of the default one.
         """
         self.credentials = service_account.Credentials.from_service_account_file(credentials_path)
         self.db = firestore.Client(credentials=self.credentials, database=database)

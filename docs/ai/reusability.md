@@ -28,7 +28,7 @@ The collection, document and query methods take `parent_ref` to work under a doc
 | `get_collection_data_as_dict` | Their data keyed by document id |
 | `get_collection_size` | How many documents |
 | `get_collection_names` | The names of the collections |
-| `delete_collection` | Delete every document of a collection |
+| `delete_collection` | Delete every document of a collection, not their subcollections |
 
 ## Documents, `DocumentManager`
 
