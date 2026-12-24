@@ -28,7 +28,8 @@
   snapshots; `get_document_data` and `get_collection_data*` return plain dicts (`doc.to_dict()`).
 - **Progress goes to the module's logger**, `logging.getLogger(__name__)`
   ([`backup_manager.py`](../../firestore_wrapper/backup_manager.py)): `info` for what was done,
-  `warning` for something asked and not done. The app decides where it goes.
+  `warning` for something asked and not done, `exception` for the backup of the constructor when it
+  fails, since the app starts all the same. The app decides where it goes.
 - **A backup gives a JSON form to what Firestore stores and json does not know**, given by
   `_to_json` ([`backup_manager.py`](../../firestore_wrapper/backup_manager.py)): dates in ISO
   format, references by path, points as latitude and longitude, bytes in base64, vectors as lists.
@@ -46,12 +47,10 @@ Found in the code today. Do not copy them; a pull request that removes one remov
 These pages name an anti-pattern by its title and a piece of code by its name, never by a number: list
 and line numbers change with every merge.
 
-- **`print` instead of logging or raising.** Progress and failures go to standard output, where a
-  library's caller cannot catch or silence them: `add_documents_batch` in
+- **`print` instead of logging or raising.** Progress and results go to standard output, where a
+  library's caller cannot catch or redirect them: `add_documents_batch` with `verbose` in
   [`document_manager.py`](../../firestore_wrapper/document_manager.py), `validate_data` in
   [`schema_utils.py`](../../firestore_wrapper/schema_utils.py).
-- **Errors swallowed.** A failed batch commit is printed by `_commit` and the next batch runs
-  ([`document_manager.py`](../../firestore_wrapper/document_manager.py)). Rule 6 of the standard.
 - **I/O in a constructor.** With a `backup_folder`, building a `FirestoreDB` looks for a recent
   backup and, when there is none, reads the collections and writes one (`BackupManager.__init__` in
   [`backup_manager.py`](../../firestore_wrapper/backup_manager.py)).
