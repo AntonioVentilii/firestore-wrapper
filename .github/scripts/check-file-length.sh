@@ -4,6 +4,8 @@ set -euo pipefail
 
 MAX_LINES=300
 
+# New files too, not yet added to git.
+files=$(git ls-files --cached --others --exclude-standard '*.py')
 status=0
 while IFS= read -r f; do
   lines=$(( $(wc -l < "$f") ))
@@ -11,5 +13,5 @@ while IFS= read -r f; do
     echo "$f has $lines lines, over the limit of $MAX_LINES"
     status=1
   fi
-done < <(git ls-files '*.py')
+done <<< "$files"
 exit $status
