@@ -27,11 +27,14 @@ class DocumentManager(CollectionManager):
         Creates a document reference for a specific document in a collection.
 
         :param collection_name: The name of the collection.
-        :param document_name: Optional name of the document.
+        :param document_name: Optional name of the document. Without one Firestore makes up a unique id; an empty one
+            raises ValueError.
         :param parent_ref: Optional parent document reference.
 
         :return: A DocumentReference object for the specified document.
         """
+        if document_name == '':
+            raise ValueError('document_name cannot be empty')
         return self._collection_ref(collection_name, parent_ref).document(document_name)
 
     def add_document(self, collection_name: str, data: dict, document_name: str = None, id_as_name: bool = False,  # noqa: FBT001, FBT002, PLR0913
@@ -93,7 +96,7 @@ class DocumentManager(CollectionManager):
 
                 document_name = names_chunk[index] if names_chunk else None
                 if document_name is None or document_name not in existing_doc_names or overwrite:
-                    doc_ref = parent_ref.collection(collection_name).document(document_name)  # type: ignore[union-attr]
+                    doc_ref = self.create_doc_ref(collection_name, document_name, parent_ref=parent_ref)
                     batch.set(doc_ref, data)
                 elif verbose:
                     print(f"Document with name '{document_name}' already exists. Skipping...")
