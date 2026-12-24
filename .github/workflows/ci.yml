@@ -48,7 +48,7 @@ jobs:
       - name: Keep files short
         run: bash .github/scripts/check-file-length.sh
       - name: No more duplicated code than today
-        run: npx --yes jscpd@5.4.2 .
+        run: bash .github/scripts/check-duplication.sh
 
   unit-tests:
     # 22.04: setup-python has no Python 3.7 for newer runners.
