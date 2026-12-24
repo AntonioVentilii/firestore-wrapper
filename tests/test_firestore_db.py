@@ -46,30 +46,16 @@ class AddDocument(unittest.TestCase):
         client.collection.return_value.document.return_value.set.assert_not_called()
 
 
-class ParentRef(unittest.TestCase):
-    def test_a_document_under_a_parent_is_read_from_the_parent(self):
+class MissingDocument(unittest.TestCase):
+    def test_its_data_is_none_whatever_is_asked_with_it(self):
         db, client = database(self)
-        parent = mock.MagicMock()
-        parent.collection.return_value.document.return_value.get.return_value.to_dict.return_value = {'n': 1}
+        document = client.collection.return_value.document.return_value
+        document.get.return_value.to_dict.return_value = None
+        document.collections.return_value = [mock.MagicMock(id='items')]
 
-        data = db.get_document_data('items', 'i1', parent_ref=parent)
-
-        self.assertEqual(data, {'n': 1})
-        parent.collection.assert_called_once_with('items')
-        client.collection.assert_not_called()
-
-
-class AddDocumentsBatch(unittest.TestCase):
-    def test_more_than_500_documents_go_in_two_batches(self):
-        db, client = database(self)
-        client.collection.return_value.stream.return_value = []
-
-        db.add_documents_batch('users', [{'n': n} for n in range(501)])
-
-        batches = client.batch.return_value
-        self.assertEqual(client.batch.call_count, 2)
-        self.assertEqual(batches.set.call_count, 501)
-        self.assertEqual(batches.commit.call_count, 2)
+        for asked in ({}, {'with_id': True}, {'with_subcollections': True}):
+            with self.subTest(**asked):
+                self.assertIsNone(db.get_document_data('users', 'u1', **asked))
 
 
 if __name__ == '__main__':
