@@ -46,14 +46,12 @@ Found in the code today. Do not copy them; a pull request that removes one remov
 These pages name an anti-pattern by its title and a piece of code by its name, never by a number: list
 and line numbers change with every merge.
 
-- **`print` instead of logging or raising.** Progress and failures go to standard output, where a
-  library's caller cannot catch or silence them: `add_documents_batch` in
+- **`print` instead of logging or raising.** Progress and results go to standard output, where a
+  library's caller cannot catch or redirect them: `add_documents_batch` with `verbose` in
   [`document_manager.py`](../../firestore_wrapper/document_manager.py), `validate_data` in
   [`schema_utils.py`](../../firestore_wrapper/schema_utils.py).
-- **Errors swallowed.** A failed batch commit is printed by `_commit` and the next batch runs
-  ([`document_manager.py`](../../firestore_wrapper/document_manager.py)); `validate_data` prints a
-  `SchemaError` and returns `None` whether the data is valid or not
-  ([`schema_utils.py`](../../firestore_wrapper/schema_utils.py)). Rule 6 of the standard.
+- **Errors swallowed.** `validate_data` prints a `SchemaError` and returns `None` whether the data is
+  valid or not ([`schema_utils.py`](../../firestore_wrapper/schema_utils.py)). Rule 6 of the standard.
 - **I/O in a constructor.** With a `backup_folder`, building a `FirestoreDB` looks for a recent
   backup and, when there is none, reads the collections and writes one (`BackupManager.__init__` in
   [`backup_manager.py`](../../firestore_wrapper/backup_manager.py)).
