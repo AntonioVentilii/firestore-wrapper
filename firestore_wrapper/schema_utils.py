@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from schema import And, Optional, Schema, SchemaError
 
 # The types a schema key can have, each with its HTML input type.
