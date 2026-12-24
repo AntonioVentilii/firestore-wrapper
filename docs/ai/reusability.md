@@ -4,8 +4,8 @@ Everything the package already offers. Search here, then in the code, before wri
 helper (rule 4 of the standard); add a line here when you add something others could use.
 
 The collection, document and query methods take `parent_ref` to work under a document
-([`patterns.md`](./patterns.md)); the `UtilityManager` and `BackupManager` ones work on top-level
-collections only.
+([`patterns.md`](./patterns.md)); the `UtilityManager` ones reach a subcollection by its path
+(`users/u1/items`) and a backup takes top-level collections only.
 
 ## Client
 
@@ -22,13 +22,13 @@ collections only.
 
 | Method | What |
 | ------ | ---- |
-| `add_collection`, `init_collections` | Build collection references (no write: anti-pattern 10 in `patterns.md`) |
+| `add_collection`, `init_collections` | Build collection references (no write: "`add_collection` creates nothing" in `patterns.md`) |
 | `get_collection` | The documents of a collection, as snapshots |
 | `get_collection_data` | Their data as a list of dicts, with the id when `with_id` |
 | `get_collection_data_as_dict` | Their data keyed by document id |
 | `get_collection_size` | How many documents, counted by Firestore without reading them |
 | `get_collection_names` | The names of the collections |
-| `delete_collection` | Delete every document of a collection |
+| `delete_collection` | Delete every document of a collection, not their subcollections |
 
 ## Documents, `DocumentManager`
 
@@ -37,12 +37,13 @@ collections only.
 | Name | What |
 | ---- | ---- |
 | `Validator` | `Callable[[dict], None]`: the type of the `validator` parameters |
+| `MAX_BATCH_SIZE` | How many documents `add_documents_batch` reads or writes in one request |
 | `create_doc_ref` | A `DocumentReference` for a name in a collection |
 | `add_document` | Write one document under a name or a generated id; validates, can merge |
-| `add_documents_batch` | Write many documents in batches of 500; skips existing names unless `overwrite` |
+| `add_documents_batch` | Write many documents in batches, checked before the first write; skips existing names unless `overwrite` |
 | `add_data` | Add a document with a generated id, no checks |
 | `get_document` | One document, as a snapshot |
-| `get_document_data` | One document's data, with its id and its subcollections on request |
+| `get_document_data` | One document's data, with its id and its subcollections on request; `None` when it does not exist |
 | `get_document_names` | The ids of a collection's documents |
 | `update_document` | Update fields; creates the document when `create_if_missing` |
 | `delete_document` | Delete one document |
@@ -62,7 +63,7 @@ collections only.
 
 | Method | What |
 | ------ | ---- |
-| `change_field_name` | Rename a field in one document (keeps the old one: anti-pattern 4) |
+| `change_field_name` | Rename a field in one document |
 | `change_field_name_for_all_documents` | Rename a field in every document of a collection |
 | `parse_field_from_string_to_float_for_all_documents` | Convert a field to `float` in every document |
 
@@ -74,7 +75,8 @@ collections only.
 | ---- | ---- |
 | `backup_folder` | The folder, with `~` expanded |
 | `save_collections_backup` | Write each collection to `<backup_folder>/db_backup/<YYYY-MM-DD HHMMSS>/<collection>.json` |
-| `ensure_backup` | Back up when the latest backup is older than `max_days` (7) |
+| `BACKUPS_FOLDER`, `BACKUP_NAME_FORMAT` | The subfolder that holds the backups and the date format of their names |
+| `ensure_backup` | Back up when the latest backup is older than `max_days` |
 
 ## Schemas, `schema_utils`
 
@@ -83,9 +85,10 @@ by `__init__.py`, imported as `firestore_wrapper.schema_utils`.
 
 | Name | What |
 | ---- | ---- |
-| `validate_data` | Validate a dict against a `Schema` (prints the result: anti-pattern 2) |
+| `validate_data` | Validate a dict against a `Schema` (prints the result: "Errors swallowed" in `patterns.md`) |
 | `get_schema_keys` | A `KeyInfo` for each key of a `Schema` |
 | `KeyInfo` | A key's name, `required`, `data_type`, `data_type_str`, `input_type` |
+| `INPUT_TYPES` | The known data types, each with its HTML input type |
 | `extract_data_type` | The type inside an `And(...)` |
 | `get_data_type_str` | `str`, `int`, `float`, `bool`, `list[...]` as a string |
 | `data_type_to_input_type` | The HTML input type for a data type |

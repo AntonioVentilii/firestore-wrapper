@@ -20,13 +20,14 @@ Things that are not obvious from the code:
   them: keep the old one working, or say so in the pull request.
 - **`FirestoreDB` is built from mixins** that chain their `__init__` with `super()` and keyword
   arguments ([`structure.md`](./docs/ai/structure.md)). A new constructor parameter goes through every
-  class on that chain.
+  class from `FirestoreDB` to the one that uses it.
 - **The collection, document and query methods work on the database root or under a document.** They take
   `parent_ref: DocumentReference = None`, the database root when it is not given, so the same call
   reaches a subcollection ([`patterns.md`](./docs/ai/patterns.md)). `UtilityManager` and `BackupManager`
-  take none: they work on top-level collections only.
+  take none: the first reaches a subcollection by its path (`users/u1/items`), a backup takes top-level
+  collections only.
 - **A `backup_folder` can make the constructor read the database.** `BackupManager.__init__` calls
-  `ensure_backup()` ([`backup_manager.py:25`](./firestore_wrapper/backup_manager.py)): with no backup
+  `ensure_backup()` (`BackupManager.__init__` in [`backup_manager.py`](./firestore_wrapper/backup_manager.py)): with no backup
   from the last week it reads the collections and writes a new one, otherwise it only looks at the folder.
 - **A `v*` tag is a release.** [`publish-to-pypi.yml`](./.github/workflows/publish-to-pypi.yml) builds
   and uploads to PyPI the commit a `v*` tag points to; the version is `version=` in `setup.py`
@@ -39,9 +40,9 @@ Things that are not obvious from the code:
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -e . -r requirements-dev.txt           # the library, its dependencies and the gate's tools
-python -m unittest discover -s tests -t .          # the tests, on a mocked client
+python -m unittest discover -s tests -t .          # the tests, the network mocked
 ruff check . && mypy                               # lint and types
-python setup.py sdist bdist_wheel                  # what the publish workflow builds (needs wheel)
+pip install setuptools wheel && python setup.py sdist bdist_wheel      # what the publish workflow builds
 ```
 
 The full list to run before a pull request is in [`pr-and-ci.md`](./docs/ai/pr-and-ci.md). Nothing here
@@ -60,7 +61,7 @@ talks to a real Firestore project without a service account key, and no agent us
 | [`firestore_wrapper/utility_manager.py`](./firestore_wrapper/utility_manager.py) | `UtilityManager`: rename a field, parse a field to float |
 | [`firestore_wrapper/backup_manager.py`](./firestore_wrapper/backup_manager.py) | `BackupManager`: collections saved as JSON files |
 | [`firestore_wrapper/schema_utils.py`](./firestore_wrapper/schema_utils.py) | `KeyInfo`, `get_schema_keys`, `validate_data`: helpers on a `schema.Schema` |
-| [`tests/`](./tests/) | Unit tests, `unittest`, the client mocked |
+| [`tests/`](./tests/) | Unit tests, `unittest`, the network mocked |
 | [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) | The quality gate on every pull request |
 | [`.github/workflows/publish-to-pypi.yml`](./.github/workflows/publish-to-pypi.yml) | Build and upload to PyPI on a `v*` tag |
 
@@ -75,7 +76,7 @@ Cite its rules by number and name ("rule 5, one value, one place"). This reposit
   apps on PyPI call it and subclass it.
 - **One concern, one manager.** New behaviour goes in the manager that owns it, never in `core.py`,
   which only combines them.
-- **No real Firestore in development or tests.** Tests mock the client; a real project needs a key
+- **No real Firestore in development or tests.** Tests mock the network; a real project needs a key
   Antonio provides.
 - **The repository is public.** A security problem goes to Antonio privately, never into a pull
   request, issue or comment ([`docs/ai/governance.md`](./docs/ai/governance.md#security)).
@@ -95,8 +96,8 @@ Cite its rules by number and name ("rule 5, one value, one place"). This reposit
 
 ## Truth hierarchy
 
-Highest wins: the code on `main`, then CI, then `CODEOWNERS` (none yet), then `docs/ai/**`, then this
-file, then tool layers ([`CLAUDE.md`](./CLAUDE.md) and the like). On a contradiction, stop and ask.
+When two sources disagree, the [standard](./docs/ai/code-standard.md#truth-hierarchy) says which one wins. On a
+contradiction, stop and ask.
 
 ## Keep these docs true
 
