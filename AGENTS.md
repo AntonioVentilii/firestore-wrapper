@@ -22,12 +22,12 @@ Things that are not obvious from the code:
   arguments ([`structure.md`](./docs/ai/structure.md)). A new constructor parameter goes through every
   class from `FirestoreDB` to the one that uses it.
 - **The collection, document and query methods work on the database root or under a document.** They take
-  `parent_ref: DocumentReference = None` and start from `parent_ref or self.db`, so the same call
+  `parent_ref: DocumentReference = None`, the database root when it is not given, so the same call
   reaches a subcollection ([`patterns.md`](./docs/ai/patterns.md)). `UtilityManager` and `BackupManager`
   take none: the first reaches a subcollection by its path (`users/u1/items`), a backup takes top-level
   collections only.
 - **A `backup_folder` can make the constructor read the database.** `BackupManager.__init__` calls
-  `ensure_backup()` ([`backup_manager.py:25`](./firestore_wrapper/backup_manager.py)): with no backup
+  `ensure_backup()` (`BackupManager.__init__` in [`backup_manager.py`](./firestore_wrapper/backup_manager.py)): with no backup
   from the last week it reads the collections and writes a new one, otherwise it only looks at the folder.
 - **A `v*` tag is a release.** [`publish-to-pypi.yml`](./.github/workflows/publish-to-pypi.yml) builds
   and uploads to PyPI the commit a `v*` tag points to; the version is `version=` in `setup.py`
@@ -40,7 +40,7 @@ Things that are not obvious from the code:
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -e . -r requirements-dev.txt           # the library, its dependencies and the gate's tools
-python -m unittest discover -s tests -t .          # the tests, on a mocked client
+python -m unittest discover -s tests -t .          # the tests, the network mocked
 ruff check . && mypy                               # lint and types
 python setup.py sdist bdist_wheel                  # what the publish workflow builds (needs wheel)
 ```
@@ -61,7 +61,7 @@ talks to a real Firestore project without a service account key, and no agent us
 | [`firestore_wrapper/utility_manager.py`](./firestore_wrapper/utility_manager.py) | `UtilityManager`: rename a field, parse a field to float |
 | [`firestore_wrapper/backup_manager.py`](./firestore_wrapper/backup_manager.py) | `BackupManager`: collections saved as JSON files |
 | [`firestore_wrapper/schema_utils.py`](./firestore_wrapper/schema_utils.py) | `KeyInfo`, `get_schema_keys`, `validate_data`: helpers on a `schema.Schema` |
-| [`tests/`](./tests/) | Unit tests, `unittest`, the client mocked |
+| [`tests/`](./tests/) | Unit tests, `unittest`, the network mocked |
 | [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) | The quality gate on every pull request |
 | [`.github/workflows/publish-to-pypi.yml`](./.github/workflows/publish-to-pypi.yml) | Build and upload to PyPI on a `v*` tag |
 
@@ -76,7 +76,7 @@ Cite its rules by number and name ("rule 5, one value, one place"). This reposit
   apps on PyPI call it and subclass it.
 - **One concern, one manager.** New behaviour goes in the manager that owns it, never in `core.py`,
   which only combines them.
-- **No real Firestore in development or tests.** Tests mock the client; a real project needs a key
+- **No real Firestore in development or tests.** Tests mock the network; a real project needs a key
   Antonio provides.
 - **The repository is public.** A security problem goes to Antonio privately, never into a pull
   request, issue or comment ([`docs/ai/governance.md`](./docs/ai/governance.md#security)).
