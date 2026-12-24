@@ -48,17 +48,16 @@ jobs:
       - name: Keep files short
         run: bash .github/scripts/check-file-length.sh
       - name: No more duplicated code than today
-        run: npx --yes jscpd@5.4.2 .
+        run: bash .github/scripts/check-duplication.sh
 
   unit-tests:
-    # 22.04: setup-python has no Python 3.9 for newer runners.
+    # 22.04: setup-python has no Python 3.7 for newer runners.
     runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
       matrix:
-        # The oldest Python the tests pass on today and the newest. setup.py promises 3.7, but schema_utils does not
-        # import on 3.7 and 3.8 yet: the oldest goes down when that is fixed.
-        python-version: ['3.9', '3.14']
+        # The oldest Python the library promises (python_requires in setup.py) and the newest.
+        python-version: ['3.7', '3.14']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -70,9 +69,27 @@ jobs:
       - name: Unit tests
         run: python -m unittest discover -s tests -t .
 
+  unit-tests-oldest-firestore:
+    # Runs the tests on the oldest google-cloud-firestore setup.py accepts, so the declared minimum stays true.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - name: Install the library with its oldest google-cloud-firestore
+        run: |
+          oldest="$(sed -nE "s/.*'(google-cloud-firestore)>=([0-9.]+)'.*/\1==\2/p" setup.py)"
+          test -n "$oldest"
+          pip install -e . "$oldest"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t .
+
   # The one check main requires: it passes only when every job above passed, so a new job only needs adding here.
   checks-pass:
-    needs: [lint, types, size, unit-tests]
+    needs: [lint, types, size, unit-tests, unit-tests-oldest-firestore]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
