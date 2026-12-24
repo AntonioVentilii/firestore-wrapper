@@ -69,6 +69,15 @@ class AddDocumentsBatch(unittest.TestCase):
 
                 self.assertEqual(commits(self.api), [])
 
+    def test_a_batch_that_fails_raises_and_stops_the_ones_after_it(self):
+        written = self.api.commit.return_value
+        self.api.commit.side_effect = [written, ConnectionError('lost'), written]
+
+        with self.assertRaisesRegex(ConnectionError, 'lost'):
+            self.db.add_documents_batch('users', [{'n': n} for n in range(1001)])
+
+        self.assertEqual([len(commit) for commit in commits(self.api)], [500, 500])
+
     def test_only_the_names_given_are_read_and_only_when_they_matter(self):
         self.db.add_documents_batch('users', [{'n': 1}, {'n': 2}])
         self.db.add_documents_batch('users', [{'n': 1}], ['u1'], overwrite=True)
