@@ -53,6 +53,51 @@ class BackupOnConstruction(unittest.TestCase):
 
         self.assertEqual(len(self.backups()), 2)
 
+    def test_a_backup_that_stops_halfway_does_not_count(self):
+        self.stream.side_effect = ConnectionError('lost')
+
+        with self.assertRaises(ConnectionError):
+            self.backups()
+        self.assertEqual(list((self.folder / 'db_backup').iterdir()), [])
+
+        self.stream.side_effect = None
+        (backup,) = self.backups()
+        self.assertEqual([path.name for path in backup.iterdir()], ['users.json'])
+
+    def test_a_backup_that_cannot_be_moved_in_place_does_not_count(self):
+        moving = mock.patch('firestore_wrapper.backup_manager.os.rename', side_effect=OSError('disk'))
+        with moving as rename, self.assertRaises(OSError):
+            self.backups()
+
+        # Only within one disk is a rename a single step.
+        self.assertTrue(rename.call_args[0][0].startswith(str(self.folder / 'db_backup')))
+
+        self.assertEqual(list((self.folder / 'db_backup').iterdir()), [])
+
+    def test_a_backup_is_named_after_its_start(self):
+        with mock.patch('firestore_wrapper.backup_manager.datetime', wraps=datetime) as clock:
+            clock.now.return_value = datetime(2026, 12, 23, 10, 30)
+
+            def ten_minutes_later():
+                clock.now.return_value = datetime(2026, 12, 23, 10, 40)
+                return [self.document]
+
+            self.stream.side_effect = ten_minutes_later
+            (backup,) = self.backups()
+
+        self.assertEqual(backup.name, '2026-12-23 103000')
+
+    def test_two_backups_in_the_same_second_are_two_folders(self):
+        with mock.patch('firestore_wrapper.backup_manager.datetime', wraps=datetime) as clock:
+            clock.now.return_value = datetime(2026, 12, 23, 10, 30)
+            db = FirestoreDB(credentials_path='key.json', collections=['users'], backup_folder=str(self.folder))
+            db.save_collections_backup()
+
+        backups = sorted((self.folder / 'db_backup').iterdir())
+        self.assertEqual([backup.name for backup in backups], ['2026-12-23 103000', '2026-12-23 103001'])
+        for backup in backups:
+            self.assertEqual([path.name for path in backup.iterdir()], ['users.json'])
+
     def test_every_firestore_value_is_saved(self):
         self.document.to_dict.return_value = {
             'at': datetime(2026, 12, 23, 10, 30, tzinfo=timezone.utc),

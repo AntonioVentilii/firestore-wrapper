@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import tempfile
 from datetime import datetime, timedelta
 from typing import Sequence
 
@@ -38,11 +39,11 @@ class BackupManager(CollectionManager):
     def __init__(self, credentials_path: str, database: str = None, collections: list[str] = None,
                  backup_folder: str = None):
         """
-        Initializes the FirestoreDB instance.
+        Initializes the BackupManager instance and, with a backup folder, takes a backup if the latest one is too old.
 
         :param credentials_path: Path to the Google Cloud service account credentials JSON file.
-        :param database: Optional database URL. If provided, this database is used instead of the default.
-        :param collections: Optional list of collection names to initialize.
+        :param database: Optional ID of the Firestore database to use instead of the default one.
+        :param collections: Optional list of collection names. When given, the backups hold only these.
         :param backup_folder: Optional path to a folder where backups will be stored.
         """
         super().__init__(credentials_path=credentials_path, database=database, collections=collections)
@@ -63,24 +64,36 @@ class BackupManager(CollectionManager):
 
     def save_collections_backup(self, collections: list[str] = None):
         """
-        Saves a backup of specified collections or all collections if none are specified. The backup is saved in the
-        backup folder specified during the initialization of the FirestoreDB instance.
+        Saves a backup in the backup folder, one JSON file per collection. Without a backup folder it does nothing but
+        say so.
 
-        :param collections: Optional list of collection names to back up. If None, back up all collections.
+        :param collections: Optional list of collection names to back up. If None or empty, the ones given to the
+            constructor, or every collection of the database.
         """
         if not self.backup_folder:
             print('Property backup_folder must be provided to save backup. Nothing will be done.')
             return
         collection_names = collections or self.collections_to_backup or self.get_collection_names()
 
-        backup_path = os.path.join(self.backup_folder, BACKUPS_FOLDER, datetime.now().strftime(BACKUP_NAME_FORMAT))
-        os.makedirs(backup_path, exist_ok=True)
+        # Named after its start: what is written meanwhile may not be in it.
+        started = datetime.now()
+        backups_path = os.path.join(self.backup_folder, BACKUPS_FOLDER)
+        os.makedirs(backups_path, exist_ok=True)
 
-        for collection_name in collection_names:
-            collection_data = self.get_collection_data_as_dict(collection_name)
-            file_path = os.path.join(backup_path, f"{collection_name}.json")
-            with open(file_path, 'w', encoding='utf-8') as f:
-                json.dump(collection_data, f, ensure_ascii=False, indent=4, default=_to_json)
+        # Written aside and moved in one step: a backup that stops halfway must not pass for a recent one.
+        with tempfile.TemporaryDirectory(dir=backups_path) as aside:
+            unfinished_path = os.path.join(aside, 'backup')
+            os.mkdir(unfinished_path)
+            for collection_name in collection_names:
+                with open(os.path.join(unfinished_path, f'{collection_name}.json'), 'w', encoding='utf-8') as f:
+                    json.dump(
+                        self.get_collection_data_as_dict(collection_name),
+                        f,
+                        ensure_ascii=False,
+                        indent=4,
+                        default=_to_json,
+                    )
+            backup_path = _publish(unfinished_path, backups_path, started)
 
         print(f"Backup completed at {backup_path}")
 
@@ -119,3 +132,17 @@ class BackupManager(CollectionManager):
                 print(f"Latest DB backup: {latest_backup_date}")
         else:
             self.save_collections_backup()
+
+
+def _publish(unfinished_path: str, backups_path: str, moment: datetime) -> str:
+    # The name holds no more than the second, and another backup, of another process too, can have the same one.
+    while True:
+        backup_path = os.path.join(backups_path, moment.strftime(BACKUP_NAME_FORMAT))
+        try:
+            os.rename(unfinished_path, backup_path)
+        except OSError:
+            if not os.path.isdir(backup_path):
+                raise
+            moment += timedelta(seconds=1)
+        else:
+            return backup_path
