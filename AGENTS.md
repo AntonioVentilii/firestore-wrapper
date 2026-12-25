@@ -24,8 +24,8 @@ Things that are not obvious from the code:
 - **The collection, document and query methods work on the database root or under a document.** They take
   `parent_ref: DocumentReference | None = None`, the database root when it is not given, so the same call
   reaches a subcollection ([`patterns.md`](./docs/ai/patterns.md)). `UtilityManager` and `BackupManager`
-  take none: the first reaches a subcollection by its path (`users/u1/items`), a backup takes top-level
-  collections only.
+  take none: the first reaches a subcollection by its path (`users/u1/items`), a backup takes
+  top-level collections, each with everything below it.
 - **A `backup_folder` can make the constructor read the database.** `BackupManager.__init__` calls
   `ensure_backup()` (`BackupManager.__init__` in [`backup_manager.py`](./firestore_wrapper/backup_manager.py)): with no backup
   from the last week it reads the collections and writes a new one, otherwise it only looks at the folder.

@@ -9,13 +9,15 @@ import tempfile
 from datetime import datetime, timedelta
 from typing import Sequence
 
-from google.cloud.firestore_v1 import DocumentReference, GeoPoint
+from google.cloud.firestore_v1 import CollectionReference, DocumentReference, GeoPoint
 
 from .collection_manager import CollectionManager
 
 # Backups made by earlier versions are found by these two: changing one hides them.
 BACKUPS_FOLDER = 'db_backup'
 BACKUP_NAME_FORMAT = '%Y-%m-%d %H%M%S'
+# Inside a backup, apart from the files of the collections: no collection can have a name with a slash.
+SUBCOLLECTIONS_FOLDER = 'subcollections'
 
 logger = logging.getLogger(__name__)
 
@@ -70,8 +72,9 @@ class BackupManager(CollectionManager):
 
     def save_collections_backup(self, collections: list[str] | None = None) -> None:
         """
-        Saves a backup in the backup folder, one JSON file per collection. Without a backup folder it does nothing but
-        say so.
+        Saves a backup in the backup folder, one JSON file per collection. The collections below its documents, at any
+        depth, go by path in a second file of the same name, in the subfolder "subcollections": finding them takes one
+        more request per document. Without a backup folder it does nothing but say so.
 
         :param collections: Optional list of collection names to back up. If None or empty, the ones given to the
             constructor, or every collection of the database.
@@ -91,17 +94,23 @@ class BackupManager(CollectionManager):
             unfinished_path = os.path.join(aside, 'backup')
             os.mkdir(unfinished_path)
             for collection_name in collection_names:
-                with open(os.path.join(unfinished_path, f'{collection_name}.json'), 'w', encoding='utf-8') as f:
-                    json.dump(
-                        self.get_collection_data_as_dict(collection_name),
-                        f,
-                        ensure_ascii=False,
-                        indent=4,
-                        default=_to_json,
-                    )
+                _write_json(unfinished_path, collection_name, self.get_collection_data_as_dict(collection_name))
+                below = self._data_below(self._collection_ref(collection_name))
+                if below:
+                    _write_json(os.path.join(unfinished_path, SUBCOLLECTIONS_FOLDER), collection_name, below)
             backup_path = _publish(unfinished_path, backups_path, started)
 
         logger.info('Backup completed at %s', backup_path)
+
+    def _data_below(self, collection: CollectionReference) -> dict[str, dict]:
+        data = {}
+        # Unlike a query, list_documents gives also the documents that are only the parent of a subcollection.
+        for document in collection.list_documents():
+            for subcollection in document.collections():
+                path = f'{document.path}/{subcollection.id}'
+                data[path] = self.get_collection_data_as_dict(subcollection.id, parent_ref=document)
+                data.update(self._data_below(subcollection))
+        return data
 
     def ensure_backup(self, max_days: int = 7) -> None:
         """
@@ -122,6 +131,12 @@ class BackupManager(CollectionManager):
             logger.info('No new backup needed: the latest is of %s', latest_backup)
             return
         self.save_collections_backup()
+
+
+def _write_json(folder: str, collection_name: str, data: dict) -> None:
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, f'{collection_name}.json'), 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=4, default=_to_json)
 
 
 def _latest_backup(backups_path: str) -> datetime | None:
