@@ -74,7 +74,8 @@ class BackupManager(CollectionManager):
         """
         Saves a backup in the backup folder, one JSON file per collection. The collections below its documents, at any
         depth, go by path in a second file of the same name, in the subfolder "subcollections": finding them takes one
-        more request per document. Without a backup folder it does nothing but say so.
+        more request per document. Only the user who makes a backup can open it. Without a backup folder it does nothing
+        but say so.
 
         :param collections: Optional list of collection names to back up. If None or empty, the ones given to the
             constructor, or every collection of the database.
@@ -92,7 +93,8 @@ class BackupManager(CollectionManager):
         # Written aside and moved in one step: a backup that stops halfway must not pass for a recent one.
         with tempfile.TemporaryDirectory(dir=backups_path) as aside:
             unfinished_path = os.path.join(aside, 'backup')
-            os.mkdir(unfinished_path)
+            # The move keeps the mode, so the backup stays private to the user who makes it.
+            os.mkdir(unfinished_path, 0o700)
             for collection_name in collection_names:
                 _write_json(unfinished_path, collection_name, self.get_collection_data_as_dict(collection_name))
                 below = self._data_below(self._collection_ref(collection_name))
