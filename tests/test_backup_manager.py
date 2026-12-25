@@ -1,4 +1,6 @@
 import json
+import os
+import stat
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -42,6 +44,14 @@ class BackupOnConstruction(unittest.TestCase):
         (backup,) = self.backups()
 
         self.assertEqual(json.loads((backup / 'users.json').read_text(encoding='utf-8')), {'u1': {'name': 'Ada'}})
+
+    @unittest.skipUnless(os.name == 'posix', 'Elsewhere the mode of a folder does not say who can open it')
+    def test_only_the_user_who_makes_a_backup_can_open_it(self):
+        self.addCleanup(os.umask, os.umask(0))
+
+        (backup,) = self.backups()
+
+        self.assertEqual(stat.S_IMODE(backup.stat().st_mode), 0o700)
 
     def test_a_recent_backup_is_enough(self):
         self.past_backup(days=2)
